@@ -44,6 +44,16 @@
     </td>
   </tr>
   <tr>
+    <td width="110" align="center"><img src="assets/poof.png" width="88" alt="Poof icon"></td>
+    <td>
+      <b>Poof</b> &nbsp;<code>macOS</code> <code>Free</code> <code>v0.9.3</code><br>
+      Clutter, gone in a poof. A small, safe Mac cleaner: junk files, app leftovers, big and duplicate files, similar photos,
+      browser privacy and login items. You see everything before it acts, and what you remove goes to the Trash.<br>
+      <a href="https://github.com/kakhaliel/Poof-Releases/releases/latest/download/Poof.dmg"><b>⬇ Download</b></a> &nbsp;·&nbsp; <a href="https://khalidkhalil.dev/apps/poof">Watch it poof</a><br>
+      <sub>macOS 14 or later · Apple Silicon + Intel · Swift · SwiftUI</sub>
+    </td>
+  </tr>
+  <tr>
     <td width="110" align="center"><code>???</code></td>
     <td><b>Next app</b><br>In the works. Follow along.</td>
   </tr>
