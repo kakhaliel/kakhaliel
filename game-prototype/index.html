@@ -19,7 +19,7 @@
   <nav>
     <button data-open="quests">المهام <span id="qbadge" class="badge" hidden>0</span></button>
     <button data-open="shop">المحل</button>
-    <button data-open="art">جرّب صورك</button>
+    <button data-open="art" id="b-dev" hidden>أدوات المطوّر</button>
   </nav>
 </header>
 
@@ -70,8 +70,8 @@
 </section>
 
 <section class="sheet" id="p-art" hidden>
-  <div class="head"><h2>جرّب صورك</h2><button data-close aria-label="قفل">×</button></div>
-  <p class="note">ارفع PNG بخلفية شفافة (من Nano Banana مثلاً) وشوفه جوه اللعبة. البلاطة مقاسها <bdi dir="ltr">128×64</bdi>، وأسفل الصورة بيقف على الركن الأمامي للبلاطة.</p>
+  <div class="head"><h2>أدوات المطوّر</h2><button data-close aria-label="قفل">×</button></div>
+  <p class="note">الأداة دي ليك انت بس كمطوّر، واللاعبين مش بيشوفوها. بتفتح بإضافة <code>#dev</code> في آخر الرابط، أو بـ Ctrl+Shift+D. ارفع PNG بخلفية شفافة (من Nano Banana مثلاً) وشوفه جوه اللعبة. البلاطة مقاسها <bdi dir="ltr">128×64</bdi>، وأسفل الصورة بيقف على الركن الأمامي للبلاطة.</p>
   <label class="file">قطعة أثاث أو ديكور
     <input type="file" id="f-item" accept="image/png,image/webp">
   </label>

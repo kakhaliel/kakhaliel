@@ -206,6 +206,18 @@
     applyOutfit(); refreshHud(); renderShop();
   });
 
+  // ---------- Developer tools (hidden from players) ----------
+  // Only the game's maker uses this, to try new art in place. Open it with #dev or Ctrl+Shift+D.
+  function setDev(on) {
+    $('b-dev').hidden = !on;
+    if (!on && openPanel === 'art') closePanel();
+  }
+  setDev(location.hash === '#dev');
+  addEventListener('hashchange', () => setDev(location.hash === '#dev'));
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') { e.preventDefault(); setDev($('b-dev').hidden); }
+  });
+
   // ---------- Your own images ----------
   let placing = null;
   const loadImg = (file) => new Promise((res, rej) => {
