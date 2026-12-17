@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الميدان: نموذج Isometric</title>
+<meta name="claude:search" content="A playable isometric 2D social game prototype in Arabic: a small island town square with a fountain, café, clothes stall and arcade gate. You click to walk, chat with bubbles over heads, wave or dance, collect coins, finish daily quests and buy shirts and hats. Simulated players wander and reply, and you can drop in your own transparent PNG art to test it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" aria-label="عالم اللعبة: دوس على الأرض عشان تمشي"></canvas>
+
+<header class="top">
+  <h1>الميدان</h1>
+  <span class="pill coin" title="عملاتك"><i></i><b id="coins">0</b></span>
+  <nav>
+    <button data-open="quests">المهام <span id="qbadge" class="badge" hidden>0</span></button>
+    <button data-open="shop">المحل</button>
+    <button data-open="art">جرّب صورك</button>
+  </nav>
+</header>
+
+<div class="near">
+  <span class="dot"></span>في مدى الصوت: <b id="nearN">0</b>
+  <small>لاعبين تجريبيين، النموذج شغال من غير سيرفر</small>
+</div>
+
+<div class="zoom">
+  <button id="z-in" aria-label="تكبير">+</button>
+  <button id="z-out" aria-label="تصغير">−</button>
+</div>
+
+<aside id="log" aria-live="polite"></aside>
+
+<footer class="bottom">
+  <form id="chat" autocomplete="off">
+    <input id="msg" maxlength="120" placeholder="اكتب رسالة واضغط Enter">
+    <button type="submit">إرسال</button>
+  </form>
+  <div class="emotes">
+    <button data-emote="wave" title="1">تلويح</button>
+    <button data-emote="dance" title="2">رقص</button>
+    <button data-emote="jump" title="3">نط</button>
+  </div>
+</footer>
+
+<section class="sheet" id="p-quests" hidden>
+  <div class="head"><h2>مهام النهاردة</h2><button data-close aria-label="قفل">×</button></div>
+  <ul id="qlist" class="list"></ul>
+</section>
+
+<section class="sheet" id="p-shop" hidden>
+  <div class="head"><h2>المحل</h2><button data-close aria-label="قفل">×</button></div>
+  <p class="note">اكسب عملات من المهام والأرض، واشتري لبس يبان على شخصيتك.</p>
+  <ul id="slist" class="list grid"></ul>
+</section>
+
+<section class="sheet" id="p-arcade" hidden>
+  <div class="head"><h2>صالة الألعاب</h2><button data-close aria-label="قفل">×</button></div>
+  <p class="note">الـ Mini Games هتتبني في الخطوة الجاية. دي اللي مخططين لها:</p>
+  <ul class="list games">
+    <li><strong>سباق المتاهة</strong><small>4 إلى 8 لاعبين</small></li>
+    <li><strong>ارسم وخمّن</strong><small>بالشات</small></li>
+    <li><strong>كراسي موسيقية</strong><small>جماعي</small></li>
+    <li><strong>Quiz Battle</strong><small>أسئلة سريعة</small></li>
+  </ul>
+</section>
+
+<section class="sheet" id="p-art" hidden>
+  <div class="head"><h2>جرّب صورك</h2><button data-close aria-label="قفل">×</button></div>
+  <p class="note">ارفع PNG بخلفية شفافة (من Nano Banana مثلاً) وشوفه جوه اللعبة. البلاطة مقاسها 128×64، والصورة بتترسم وقاعدتها في نص البلاطة.</p>
+  <label class="file">قطعة أثاث أو ديكور
+    <input type="file" id="f-item" accept="image/png,image/webp">
+  </label>
+  <label class="range">حجم القطعة (بالبلاطات)
+    <input type="range" id="f-scale" min="0.5" max="2.5" step="0.1" value="1">
+  </label>
+  <label class="file">صورة الشخصية (واقفة، وشها ناحية اليمين)
+    <input type="file" id="f-char" accept="image/png,image/webp">
+  </label>
+  <button id="b-reset-char" class="ghost">رجّع الشخصية الأصلية</button>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script src="js/iso.js"></script>
+<script src="js/world.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
