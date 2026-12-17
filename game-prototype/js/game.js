@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const { TW, TH, N } = ISO;
   const VOICE_R = 4; // voice range, in tiles
-  const SPEED = 3.2; // tiles a second
+  const SPEED = 2.4; // tiles a second: a relaxed walk for a full-size adult
 
   // ---------- Catalogue ----------
   const SHOP = [
@@ -37,7 +37,7 @@
   const SKINS = ['#e3bfa0', '#c99a78', '#a8774f', '#7d5538', '#d9ae8c'];
   const HAIRS = ['#2b2018', '#5a3825', '#1c1c24', '#b5652f', '#e0b45a'];
   const makeChar = (name, x, y, look, seed) => ({
-    name, x, y, look, seed, path: [], phase: 0, front: true, right: true,
+    name, x, y, look, seed, path: [], phase: 0, dist: 0, front: true, right: true,
     emote: null, bubble: null, idle: 1 + seed * 3, nextLine: 4 + seed * 10,
   });
   const player = makeChar('انت', S.x, S.y, { skin: SKINS[1], hair: HAIRS[2], shirt: '#e6e1d8', pants: '#2f3a4a' }, 0.5);
@@ -243,10 +243,44 @@
     im.onerror = rej;
     im.src = typeof file === 'string' ? file : URL.createObjectURL(file);
   });
-  // The main character's own art.
+  // A walk sheet: 8 equal frames in one row (8:1). Every frame is cut with the same box,
+  // so the feet stay on one line and the character doesn't jitter.
+  const loadSheet = (file, n = 8) => new Promise((res, rej) => {
+    const im = new Image();
+    im.onerror = rej;
+    im.onload = () => {
+      const fw = Math.floor(im.naturalWidth / n), fh = im.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = fw * n; c.height = fh;
+      const g = c.getContext('2d');
+      g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, fh).data;
+      let x0 = fw, y0 = fh, x1 = -1, y1 = -1;
+      for (let y = 0; y < fh; y++)
+        for (let x = 0; x < c.width; x++)
+          if (d[(y * c.width + x) * 4 + 3] > 10) {
+            const lx = x % fw;
+            if (lx < x0) x0 = lx; if (lx > x1) x1 = lx; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+      if (x1 < 0) { rej(new Error('empty sheet')); return; }
+      const frames = [];
+      for (let k = 0; k < n; k++) {
+        const f = document.createElement('canvas');
+        f.width = x1 - x0 + 1; f.height = y1 - y0 + 1;
+        f.getContext('2d').drawImage(c, -(k * fw + x0), -y0);
+        frames.push(f);
+      }
+      res(frames);
+    };
+    im.src = typeof file === 'string' ? file : URL.createObjectURL(file);
+  });
+
+  // The main character's own art: still pictures, and walk sheets when they exist.
   Promise.all([loadImg('assets/char_base_front.png'), loadImg('assets/char_base_back.png')])
     .then(([f, b]) => { player.sprite = f; player.spriteBack = b; player.art = [f, b]; })
     .catch(() => {});
+  loadSheet('assets/char_base_walk_front.png').then((f) => { player.walkFront = f; }).catch(() => {});
+  loadSheet('assets/char_base_walk_back.png').then((f) => { player.walkBack = f; }).catch(() => {});
   $('f-item').addEventListener('change', async (e) => {
     const f = e.target.files[0];
     if (!f) return;
@@ -271,6 +305,16 @@
     closePanel();
     toast('صورة الضهر اتحطت، امشي لفوق عشان تشوفها');
   });
+  for (const [id, key, msg] of [['f-walk-front', 'walkFront', 'حركة المشي من قدام اتحطت'], ['f-walk-back', 'walkBack', 'حركة المشي من ضهرها اتحطت']]) {
+    $(id).addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try { player[key] = await loadSheet(f); toast(msg + '، امشي وشوفها'); }
+      catch (err) { toast('الصورة دي مش Sheet سليم'); }
+      e.target.value = '';
+      closePanel();
+    });
+  }
   $('b-reset-char').addEventListener('click', () => { [player.sprite, player.spriteBack] = player.art || [null, null]; toast('رجعت الشخصية الأصلية'); });
 
   // ---------- Movement ----------
@@ -296,6 +340,7 @@
     const mv = SPEED * dt;
     c.moving = true;
     c.phase += dt * 11;
+    c.dist += Math.min(d, mv);
     if (d <= mv) { c.x = tx; c.y = ty; c.path.shift(); }
     else { c.x += (dx / d) * mv; c.y += (dy / d) * mv; }
   }

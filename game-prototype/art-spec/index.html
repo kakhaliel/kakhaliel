@@ -188,6 +188,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
     <figure><img src="guides/footprint_1x2.png" alt="بلاطتين 1×2"><figcaption><bdi dir="ltr">1×2</bdi>، عرضها 768 (192)</figcaption></figure>
     <figure><img src="guides/footprint_2x2.png" alt="أربع بلاطات 2×2"><figcaption><bdi dir="ltr">2×2</bdi>، عرضها 1024 (256)</figcaption></figure>
     <figure><img src="guides/footprint_3x1.png" alt="ثلاث بلاطات 3×1"><figcaption><bdi dir="ltr">3×1</bdi>، عرضها 1024 (256)</figcaption></figure>
+    <figure style="grid-column:1/-1"><img src="guides/walk_sheet_8x1.png" alt="8 خانات متساوية في صف واحد، وفي كل خانة خط الأرض تحت وخط النص" style="height:90px"><figcaption>Sheet المشي <bdi dir="ltr">8:1</bdi>: الخط الأحمر مكان الرجلين في كل الخانات، والخط الأزرق نص الخانة</figcaption></figure>
     <figure><img src="guides/character_150.png" alt="طول الشخصية فوق بلاطة"><figcaption>الشخصية: 600 (150 في اللعبة)، والخط عند 13% بيوضح حجم الراس (7.5 رؤوس)</figcaption></figure>
   </div>
 </div></section>
@@ -201,6 +202,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
       <tr><td>قطعة ديكور</td><td><code>prop_&lt;name&gt;_&lt;WxD&gt;</code></td><td><code>prop_stall_clothes_2x1.png</code></td></tr>
       <tr><td>نسخ من نفس القطعة</td><td><code>prop_&lt;name&gt;_&lt;WxD&gt;_&lt;v&gt;</code></td><td><code>prop_tree_round_1x1_b.png</code></td></tr>
       <tr><td>شخصية</td><td><code>char_&lt;name&gt;_&lt;front|back&gt;</code></td><td><code>char_base_front.png</code></td></tr>
+      <tr><td>حركة المشي</td><td><code>char_&lt;name&gt;_walk_&lt;front|back&gt;</code></td><td><code>char_base_walk_front.png</code></td></tr>
       <tr><td>زي كامل</td><td><code>outfit_&lt;name&gt;_&lt;front|back&gt;</code></td><td><code>outfit_galabeya_front.png</code></td></tr>
       <tr><td>إكسسوار</td><td><code>hat_&lt;name&gt;</code></td><td><code>hat_crown.png</code></td></tr>
       <tr><td>أيقونة</td><td><code>icon_&lt;name&gt;</code></td><td><code>icon_coin.png</code></td></tr>
@@ -221,6 +223,9 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
     <li>الأطراف نضيفة ومفيش هالة بيضا حوالين القطعة.</li>
     <li>شخصيات نفس الزي: الوش والجسم والوقفة متطابقين في الأمام والخلف.</li>
     <li>مفيش حاجة في جنب واحد بس (ساعة، شنطة، كتابة)، لأن اللعبة بتعكس الشخصية لما تمشي شمال.</li>
+    <li>Sheet المشي: 8 خانات متساوية بالظبط، والصورة كلها <bdi dir="ltr">8:1</bdi>، والرجلين على نفس الخط في كل الخانات.</li>
+    <li>Sheet المشي: الشخصية بنفس الحجم في الـ 8 فريمات، والفريم الأخير بيكمّل على الأول من غير نطة.</li>
+    <li>Sheet المشي: مفيش إيد أو رجل داخلة في الخانة اللي جنبها.</li>
     <li>الاستخدام التجاري مسموح في شروط الأداة.</li>
   </ul>
 </div></section>
@@ -265,6 +270,13 @@ Use the attached character exactly: same body, proportions, colours and clothes.
 Show it from behind, facing away toward the upper right, back of the head visible, same pose and size.
 Character: {SUBJECT}.
 Feet at the bottom center of the image.`},
+  {id:'walk',name:'حركة المشي: Sheet 8:1',note:'ارفع صورة الشخصية الثابتة معاها. الاتجاه التاني اللعبة بتعكسه.',tpl:`{STYLE}
+Use the attached character exactly: same face, hair, body, clothes, colours and size.
+Make a walk-cycle sprite sheet: 8 frames in ONE horizontal row, 8 equal square cells, the whole image exactly 8:1 (for example 4096 x 512).
+In every frame the character walks in place, {SUBJECT}, seen from the isometric game angle, at exactly the same scale.
+Frame order: 1 right foot down in front, 2 weight on it, 3 legs passing, 4 rising, 5 left foot down in front, 6 weight on it, 7 legs passing, 8 rising. Frame 8 flows straight back into frame 1.
+Arms swing opposite to the legs. Feet on the same ground line near the bottom of every cell, body centered in its cell, nothing crossing into the next cell.
+Transparent background, no grid lines, no numbers, no labels.`},
   {id:'outfit',name:'زي جديد على نفس الجسم',note:'ارفع صورة الشخصية الأساسية، وغيّر اللبس بس.',tpl:`{STYLE}
 Use the attached base character exactly: same pose, body, face, hair, size and position in the frame.
 Change only the clothes to: {SUBJECT}.
@@ -297,6 +309,8 @@ const ITEMS = [
   {id:'prop_fanous_ramadan_1x1',kind:'prop',fp:'1x1',t:'فانوس رمضان (موسمي)',s:'a large traditional Egyptian Ramadan fanous lantern in aged brass with coloured glass panels glowing warmly'},
   {id:'char_base_front',kind:'char',t:'الشخصية الأساسية: أمام',s:'a man in his early twenties with light brown skin, short dark hair with a fade, a plain white t-shirt, dark straight jeans and white sneakers'},
   {id:'char_base_back',kind:'charback',t:'الشخصية الأساسية: خلف',s:'a man in his early twenties with light brown skin, short dark hair with a fade, a plain white t-shirt, dark straight jeans and white sneakers'},
+  {id:'char_base_walk_front',kind:'walk',t:'مشي الشخصية الأساسية: أمام',s:'facing toward the lower right (three-quarter front view)'},
+  {id:'char_base_walk_back',kind:'walk',t:'مشي الشخصية الأساسية: خلف',s:'facing away from the camera toward the upper right (back view, back of the head visible)'},
   {id:'outfit_oversized_front',kind:'outfit',t:'زي: تيشيرت أوفر سايز',s:'an oversized deep teal t-shirt with the same jeans and sneakers'},
   {id:'outfit_bomber_front',kind:'outfit',t:'زي: جاكيت بومبر',s:'a black bomber jacket over the white t-shirt, with the same jeans and sneakers'},
   {id:'outfit_hoodie_front',kind:'outfit',t:'زي: هودي',s:'a heavyweight sand-coloured hoodie, charcoal cargo pants and high-top sneakers'},
@@ -311,7 +325,7 @@ const ITEMS = [
   {id:'icon_shop',kind:'icon',t:'أيقونة المحل',s:'a kraft paper shopping bag with rope handles'},
 ];
 const KINDS = [['all','الكل'],['prop','ديكور'],['char','شخصيات'],['outfit','أزياء'],['icon','أيقونات']];
-const KIND_NAME = {prop:'ديكور',char:'شخصية',charback:'شخصية',outfit:'زي',icon:'أيقونة'};
+const KIND_NAME = {prop:'ديكور',char:'شخصية',charback:'شخصية',walk:'حركة',outfit:'زي',icon:'أيقونة'};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -353,7 +367,7 @@ function renderTemplates() {
 }
 function renderBatch() {
   $('filters').innerHTML = KINDS.map(([k, n]) => `<button data-filter="${k}" aria-pressed="${state.filter === k}">${n}</button>`).join('');
-  const shown = ITEMS.filter(it => state.filter === 'all' || it.kind === state.filter || (state.filter === 'char' && it.kind === 'charback'));
+  const shown = ITEMS.filter(it => state.filter === 'all' || it.kind === state.filter || (state.filter === 'char' && (it.kind === 'charback' || it.kind === 'walk')));
   $('items').innerHTML = shown.map(it => {
     const done = state.done.includes(it.id);
     return `<li class="item ${done ? 'done' : ''}">

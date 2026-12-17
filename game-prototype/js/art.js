@@ -319,6 +319,8 @@ const ART = (() => {
     }
   }
 
+  const WALK_CYCLE = 1.5; // tiles walked in one full cycle (two steps)
+
   // Adult proportions: about 7.5 heads tall, 148 px from feet to the top of the head.
   function character(ctx, c, t) {
     const p = ISO.toScreen(c.x, c.y);
@@ -340,10 +342,16 @@ const ART = (() => {
     ctx.rotate(tilt);
     if (!c.right) ctx.scale(-1, 1);
 
-    // A picture from the art pipeline: front and back views, both facing right; left is mirrored.
-    const pic = !c.front && c.spriteBack ? c.spriteBack : c.sprite;
+    // Pictures from the art pipeline: front and back views, both facing right; left is mirrored.
+    // While walking, a walk sheet (if there is one) plays one frame per eighth of a stride cycle,
+    // driven by distance walked so the feet don't slide.
+    const walk = moving && (c.front ? c.walkFront : c.walkBack);
+    const still = !c.front && c.spriteBack ? c.spriteBack : c.sprite;
+    const pic = walk ? walk[Math.floor((c.dist / WALK_CYCLE) * walk.length) % walk.length] : still;
     if (pic) {
-      const h = 150, w = h * pic.naturalWidth / pic.naturalHeight;
+      if (walk) ctx.translate(0, lift); // the frames carry their own bob
+      const pw = pic.naturalWidth || pic.width, ph2 = pic.naturalHeight || pic.height;
+      const h = 150, w = h * pw / ph2;
       ctx.drawImage(pic, -w / 2, -h, w, h);
       ctx.restore();
       return;
