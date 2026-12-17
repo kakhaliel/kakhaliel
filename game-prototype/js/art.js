@@ -1,9 +1,12 @@
 // Stand-in art, drawn with code. Every function draws in world pixels.
 // Swap any of it for a PNG later: an image is drawn with its bottom centre on the tile centre.
 const ART = (() => {
+  // Heights are written for small figures; HS scales every height to real-world size
+  // next to a 1.75 m adult (one tile is about 1 m).
+  const HS = 1.6;
   const P = (x, y, z = 0) => {
     const s = ISO.toScreen(x, y);
-    return [s.x, s.y - z];
+    return [s.x, s.y - z * HS];
   };
   const poly = (ctx, pts, fill, stroke) => {
     ctx.beginPath();
@@ -17,7 +20,7 @@ const ART = (() => {
   // c = [top, left side, right side].
   function box(ctx, x, y, w, d, h, c, z = 0) {
     const A = P(x, y, z), B = P(x + w, y, z), C = P(x + w, y + d, z), D = P(x, y + d, z);
-    const up = ([px, py]) => [px, py - h];
+    const up = ([px, py]) => [px, py - h * HS];
     poly(ctx, [D, C, up(C), up(D)], c[1]);
     poly(ctx, [C, B, up(B), up(C)], c[2]);
     poly(ctx, [up(A), up(B), up(C), up(D)], c[0]);
@@ -33,8 +36,8 @@ const ART = (() => {
 
   const WOOD = ['#c98d5a', '#9a6238', '#b5774a'];
   const DARK_WOOD = ['#8d5634', '#5e3520', '#74432a'];
-  const STONE = ['#efe4cf', '#bfae92', '#d6c7ab'];
-  const CORAL = ['#ff7a66', '#d24f3f', '#ec6352'];
+  const STONE = ['#d9d2c5', '#9d968a', '#bab3a6'];
+  const CORAL = ['#c8553d', '#8f3a28', '#ab4732'];
 
   // ---------- Ground, drawn once into its own canvas ----------
   function groundCanvas() {
@@ -62,11 +65,11 @@ const ART = (() => {
       for (let i = 0; i < N; i++) {
         const t = WORLD.ground[j][i], s = WORLD.shade[j][i];
         let fill, line = null;
-        if (t === 'G') fill = `hsl(${92 + s * 10},${38 + s * 6}%,${44 + s * 5}%)`;
-        else if (t === 'S') { fill = `hsl(38,${30 + s * 8}%,${80 + s * 5}%)`; line = 'rgba(140,115,85,.45)'; }
-        else if (t === 'P') { fill = `hsl(36,${55 + s * 8}%,${70 + s * 4}%)`; }
-        else if (t === 'C') { fill = (i + j) % 2 ? '#c58f5f' : '#b07a4c'; line = 'rgba(90,55,30,.35)'; }
-        else { fill = (i + j) % 2 ? '#3b3452' : '#463e62'; line = 'rgba(255,122,102,.55)'; }
+        if (t === 'G') fill = `hsl(${78 + s * 10},${20 + s * 6}%,${38 + s * 5}%)`;
+        else if (t === 'S') { fill = `hsl(36,${10 + s * 6}%,${70 + s * 5}%)`; line = 'rgba(90,80,70,.35)'; }
+        else if (t === 'P') { fill = `hsl(34,${22 + s * 6}%,${58 + s * 4}%)`; }
+        else if (t === 'C') { fill = (i + j) % 2 ? '#8c6a52' : '#7d5d47'; line = 'rgba(40,25,15,.3)'; }
+        else { fill = (i + j) % 2 ? '#2a2c33' : '#32353d'; line = 'rgba(200,85,61,.5)'; }
         poly(g, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], fill, line);
         if (t === 'G' && s > 0.45) {
           // Grass tufts.
@@ -87,7 +90,7 @@ const ART = (() => {
     for (const f of WORLD.flowers) {
       for (let k = 0; k < 6; k++) {
         const [cx, cy] = P(f.i + 0.2 + ((k * 37 + f.seed * 100) % 60) / 100, f.j + 0.2 + ((k * 53 + f.seed * 70) % 60) / 100);
-        g.fillStyle = `hsl(${f.hue},80%,${62 + (k % 2) * 12}%)`;
+        g.fillStyle = `hsl(${f.hue},35%,${55 + (k % 2) * 10}%)`;
         g.beginPath(); g.arc(cx, cy - 3, 4.5, 0, Math.PI * 2); g.fill();
         g.fillStyle = '#ffe9a8';
         g.beginPath(); g.arc(cx, cy - 3, 1.6, 0, Math.PI * 2); g.fill();
@@ -108,9 +111,9 @@ const ART = (() => {
       const blobs = [[0, -78, 36], [-22, -62, 26], [22, -60, 27], [4, -104, 26]];
       for (const [k, light] of [[0, 30], [1, 38]]) {
         for (const [bx, by, r] of blobs) {
-          ctx.fillStyle = `hsl(${hue},45%,${light}%)`;
+          ctx.fillStyle = `hsl(${hue - 15},28%,${light - 4}%)`;
           ctx.beginPath();
-          ctx.arc(sx + bx * s + sway - k * 4, (sy + by * s) - k * 5, r * s - k * 5, 0, Math.PI * 2);
+          ctx.arc(sx + bx * s * 1.3 + sway - k * 4, (sy + by * s * HS) - k * 5, r * s * 1.3 - k * 5, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -205,17 +208,17 @@ const ART = (() => {
       for (const [px, py] of [[0.1, 0.1], [1.84, 0.1], [0.1, 0.84], [1.84, 0.84]])
         box(ctx, o.x + px, o.y + py, 0.06, 0.06, 112, DARK_WOOD);
       box(ctx, o.x + 0.15, o.y + 0.3, 1.7, 0.55, 40, WOOD);
-      const colours = ['#ff7a66', '#fff4e6'];
+      const colours = ['#c8553d', '#e6ddd0'];
       for (let k = 0; k < 5; k++) {
         const c = colours[k % 2];
-        box(ctx, o.x + k * 0.4, o.y, 0.4, 1, 8, [c, k % 2 ? '#e2d6c6' : '#d24f3f', k % 2 ? '#efe2d2' : '#ec6352'], 112);
+        box(ctx, o.x + k * 0.4, o.y, 0.4, 1, 8, [c, k % 2 ? '#c9bfb1' : '#8f3a28', k % 2 ? '#d8cebf' : '#ab4732'], 112);
       }
       // Folded shirts on the counter.
       for (let k = 0; k < 3; k++) box(ctx, o.x + 0.35 + k * 0.5, o.y + 0.45, 0.3, 0.25, 8, [['#ffd166', '#c99a2e', '#e0b23f'], ['#4ecdc4', '#2a9d8f', '#38b2a8'], ['#ff7a66', '#d24f3f', '#ec6352']][k], 40);
     },
     gate(ctx, o, t) {
       const x = o.x, y = o.y;
-      box(ctx, x + 0.25, y + 0.02, 0.5, 0.3, 150, ['#5a5078', '#3a3352', '#4a4266']);
+      box(ctx, x + 0.25, y + 0.02, 0.5, 0.3, 150, ['#a8a297', '#6f6a62', '#8a857c']);
       // Portal between the pillars.
       const a = P(x + 0.5, y + 0.32), b = P(x + 0.5, y + 1.68);
       const g = ctx.createLinearGradient(0, a[1] - 150, 0, b[1]);
@@ -230,11 +233,11 @@ const ART = (() => {
         const ya = a[1] - f * 150, yb = b[1] - f * 150;
         ctx.beginPath(); ctx.moveTo(a[0], ya); ctx.lineTo(b[0], yb); ctx.stroke();
       }
-      box(ctx, x + 0.25, y + 1.68, 0.5, 0.3, 150, ['#5a5078', '#3a3352', '#4a4266']);
+      box(ctx, x + 0.25, y + 1.68, 0.5, 0.3, 150, ['#a8a297', '#6f6a62', '#8a857c']);
       box(ctx, x + 0.2, y, 0.6, 2, 24, CORAL, 150);
     },
     cabinet(ctx, o, t) {
-      box(ctx, o.x + 0.2, o.y + 0.2, 0.6, 0.6, 96, ['#2c2640', '#1d1930', '#262038']);
+      box(ctx, o.x + 0.2, o.y + 0.2, 0.6, 0.6, 96, ['#2b2d33', '#17181c', '#212328']);
       const s = [P(o.x + 0.28, o.y + 0.8, 52), P(o.x + 0.72, o.y + 0.8, 52), P(o.x + 0.72, o.y + 0.8, 82), P(o.x + 0.28, o.y + 0.8, 82)];
       poly(ctx, s, `hsl(${(t * 60 + o.x * 40 + o.y * 20) % 360},80%,62%)`);
       box(ctx, o.x + 0.2, o.y + 0.2, 0.6, 0.6, 8, CORAL, 96);
@@ -242,7 +245,7 @@ const ART = (() => {
     fountain(ctx, o, t) {
       const x = o.x, y = o.y;
       box(ctx, x + 0.08, y + 0.08, 1.84, 1.84, 26, STONE);
-      poly(ctx, [P(x + 0.25, y + 0.25, 26), P(x + 1.75, y + 0.25, 26), P(x + 1.75, y + 1.75, 26), P(x + 0.25, y + 1.75, 26)], '#5ec4d6');
+      poly(ctx, [P(x + 0.25, y + 0.25, 26), P(x + 1.75, y + 0.25, 26), P(x + 1.75, y + 1.75, 26), P(x + 0.25, y + 1.75, 26)], '#4f8a92');
       ctx.strokeStyle = 'rgba(255,255,255,.55)';
       ctx.lineWidth = 2;
       const [cx, cy] = P(x + 1, y + 1, 26);
@@ -293,48 +296,46 @@ const ART = (() => {
     ctx.fill();
   };
 
-  function hat(ctx, kind) {
+  // Accessories. Ids stay the same as in old saves: flower is the beanie, crown the sunglasses.
+  function hat(ctx, kind, front) {
     if (kind === 'cap') {
-      ctx.fillStyle = '#2a9d8f';
-      ctx.beginPath(); ctx.arc(0, -96, 24, Math.PI, 0); ctx.fill();
-      rr(ctx, 0, -100, 34, 8, 4, '#21867a');
-    } else if (kind === 'crown') {
-      ctx.fillStyle = '#ffc93c';
-      ctx.beginPath();
-      ctx.moveTo(-18, -104); ctx.lineTo(-18, -126); ctx.lineTo(-9, -114); ctx.lineTo(0, -130);
-      ctx.lineTo(9, -114); ctx.lineTo(18, -126); ctx.lineTo(18, -104); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ff5d6c'; ctx.beginPath(); ctx.arc(0, -112, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#23252b';
+      ctx.beginPath(); ctx.ellipse(0, -141, 12, 8, 0, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-12, -142, 24, 4);
+      if (front) rr(ctx, 2, -141, 15, 3.5, 2, '#1a1c21');
     } else if (kind === 'flower') {
-      for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2;
-        ctx.fillStyle = '#ff8fab';
-        ctx.beginPath(); ctx.arc(14 + Math.cos(a) * 7, -106 + Math.sin(a) * 7, 6, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(14, -106, 4.5, 0, Math.PI * 2); ctx.fill();
+      rr(ctx, -12, -152, 24, 15, 7, '#6b7f4a');
+      ctx.fillStyle = 'rgba(0,0,0,.15)';
+      for (let k = -9; k <= 9; k += 4) ctx.fillRect(k, -151, 1.5, 13);
     } else if (kind === 'phones') {
-      ctx.strokeStyle = '#2b2d42'; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.arc(0, -88, 27, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-      rr(ctx, -31, -94, 11, 20, 5, '#ff7a66');
-      rr(ctx, 20, -94, 11, 20, 5, '#ff7a66');
+      ctx.strokeStyle = '#2b2d33'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(0, -134, 13, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+      rr(ctx, -15, -140, 6, 12, 3, '#3a3d45');
+      rr(ctx, 9, -140, 6, 12, 3, '#3a3d45');
+    } else if (kind === 'crown' && front) {
+      rr(ctx, 0, -138, 8, 5, 2, '#1d1f24');
+      rr(ctx, 9, -138, 8, 5, 2, '#1d1f24');
+      ctx.fillStyle = '#b08d57'; ctx.fillRect(-6, -137, 23, 1.2);
     }
   }
 
+  // Adult proportions: about 7.5 heads tall, 148 px from feet to the top of the head.
   function character(ctx, c, t) {
     const p = ISO.toScreen(c.x, c.y);
     const L = c.look;
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.fillStyle = 'rgba(20,30,20,.25)';
-    ctx.beginPath(); ctx.ellipse(0, 0, 26, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(15,20,20,.28)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
 
     const moving = c.path.length > 0 || c.moving;
     const ph = c.phase;
-    let lift = moving ? Math.abs(Math.sin(ph)) * 5 : Math.sin(t * 2 + c.seed) * 1.2;
+    let lift = moving ? Math.abs(Math.sin(ph)) * 3 : 0;
     let tilt = 0;
     const em = c.emote && t - c.emote.at < c.emote.len ? c.emote.type : null;
     const et = em ? t - c.emote.at : 0;
-    if (em === 'jump') lift = Math.abs(Math.sin(et * 6)) * 40;
-    if (em === 'dance') { lift = Math.abs(Math.sin(et * 8)) * 10; tilt = Math.sin(et * 8) * 0.18; }
+    if (em === 'jump') lift = Math.abs(Math.sin(et * 6)) * 30;
+    if (em === 'dance') { lift = Math.abs(Math.sin(et * 8)) * 6; tilt = Math.sin(et * 8) * 0.08; }
     ctx.translate(0, -lift);
     ctx.rotate(tilt);
     if (!c.right) ctx.scale(-1, 1);
@@ -346,46 +347,49 @@ const ART = (() => {
       return;
     }
 
-    const swing = moving ? Math.sin(ph) * 6 : 0;
-    // Legs and shoes.
-    rr(ctx, -12, -28 + Math.max(0, swing), 11, 26 - Math.max(0, swing), 5, L.pants);
-    rr(ctx, 1, -28 + Math.max(0, -swing), 11, 26 - Math.max(0, -swing), 5, L.pants);
-    rr(ctx, -14, -6, 14, 7, 3, '#2b2d42');
-    rr(ctx, 0, -6, 14, 7, 3, '#2b2d42');
-    // Back arm, body, front arm.
-    const wave = em === 'wave' ? Math.sin(et * 12) * 0.4 : 0;
-    const armBack = moving ? -swing * 0.05 : 0;
-    ctx.save(); ctx.translate(-17, -56); ctx.rotate(0.15 + armBack); rr(ctx, -5, 0, 10, 30, 5, L.shirt); rr(ctx, -5, 26, 10, 8, 4, L.skin); ctx.restore();
-    rr(ctx, -19, -64, 38, 42, 12, L.shirt);
-    ctx.fillStyle = 'rgba(0,0,0,.08)';
-    ctx.fillRect(-19, -30, 38, 8);
-    ctx.save(); ctx.translate(17, -56);
-    if (em === 'wave') ctx.rotate(-2.6 + wave);
-    else if (em === 'dance') ctx.rotate(-1.2 + Math.sin(et * 8) * 0.8);
-    else ctx.rotate(-0.15 - armBack);
-    rr(ctx, -5, 0, 10, 30, 5, L.shirt); rr(ctx, -5, 26, 10, 8, 4, L.skin); ctx.restore();
-    // Head.
+    const swing = moving ? Math.sin(ph) : 0;
+    // Legs, each swinging from the hip.
+    for (const [x, sw] of [[-5, swing], [5, -swing]]) {
+      ctx.save(); ctx.translate(x, -70); ctx.rotate(sw * 0.35);
+      rr(ctx, -5, 0, 10, 66, 4, L.pants);
+      rr(ctx, -6, 63, 14, 6, 2.5, '#e9e4da');
+      ctx.restore();
+    }
+    const wave = em === 'wave' ? Math.sin(et * 12) * 0.35 : 0;
+    const arm = (side, rot) => {
+      ctx.save(); ctx.translate(side * 15, -114); ctx.rotate(rot);
+      rr(ctx, -4, 0, 8, 46, 4, L.shirt);
+      rr(ctx, -3.5, 42, 7, 9, 3, L.skin);
+      ctx.restore();
+    };
+    arm(-1, 0.06 - swing * 0.3);
+    // Torso, slightly wider at the shoulders.
+    ctx.fillStyle = L.shirt;
+    ctx.beginPath();
+    ctx.moveTo(-16, -116); ctx.lineTo(16, -116); ctx.lineTo(13, -66); ctx.lineTo(-13, -66); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.1)';
+    ctx.fillRect(-13, -72, 26, 6);
+    if (em === 'wave') arm(1, -2.7 + wave);
+    else if (em === 'dance') arm(1, -1.4 + Math.sin(et * 8) * 0.6);
+    else arm(1, -0.06 + swing * 0.3);
+    // Neck and head.
+    rr(ctx, -3.5, -125, 7, 10, 2, L.skin);
     ctx.fillStyle = L.skin;
-    ctx.beginPath(); ctx.arc(0, -88, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(c.front ? 1 : 0, -134, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = L.hair;
     if (c.front) {
-      ctx.beginPath(); ctx.arc(0, -90, 25, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(-8, -102, 16, 9, -0.3, 0, Math.PI * 2); ctx.fill();
-      if (L.long) { rr(ctx, -26, -96, 10, 34, 5, L.hair); }
-      ctx.fillStyle = '#2b2d42';
-      ctx.beginPath(); ctx.ellipse(1, -86, 3, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(15, -86, 3, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,120,120,.35)';
-      ctx.beginPath(); ctx.arc(-5, -77, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(19, -77, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#2b2d42'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(8, -77, 4, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -138, 11, 9, 0, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-11, -139, 5, 9);
+      if (L.long) rr(ctx, -12, -140, 6, 24, 3, L.hair);
+      ctx.fillStyle = '#1d1f24';
+      ctx.beginPath(); ctx.arc(4, -134, 1.3, 0, Math.PI * 2); ctx.arc(9.5, -134, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(4.5, -127.5, 5, 1.2);
     } else {
-      ctx.beginPath(); ctx.arc(0, -90, 25, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, -84, 22, 0, Math.PI); ctx.fill();
-      if (L.long) rr(ctx, -16, -90, 32, 40, 10, L.hair);
+      ctx.beginPath(); ctx.ellipse(0, -135, 11, 12, 0, 0, Math.PI * 2); ctx.fill();
+      if (L.long) rr(ctx, -10, -138, 20, 26, 6, L.hair);
     }
-    if (L.hat) hat(ctx, L.hat);
+    if (L.hat) hat(ctx, L.hat, c.front);
     ctx.restore();
   }
 

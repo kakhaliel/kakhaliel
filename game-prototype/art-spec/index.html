@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1b1d24);--ink:light-dark(#2b2d42,#f3ede4);--soft:light-dark(#62667a,#a9adb9);--line:light-dark(#eadfcd,#343844);--card:light-dark(#fff,#23262f);--sea:light-dark(#3d93a3,#173f49);--coral:#ff6b5b;--teal:#2a9d8f;--sun:#ffc93c;--code:light-dark(#f6efe3,#15171c)}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1b1d24);--ink:light-dark(#2b2d42,#f3ede4);--soft:light-dark(#62667a,#a9adb9);--line:light-dark(#eadfcd,#343844);--card:light-dark(#fff,#23262f);--sea:light-dark(#1f5f67,#123a40);--coral:#c8553d;--teal:#1f6f78;--sun:#ffc93c;--code:light-dark(#f6efe3,#15171c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
@@ -171,7 +171,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
 <section id="workflow"><div class="wrap">
   <h2>طريقة الشغل: ثبّت الستايل الأول</h2>
   <ol class="steps">
-    <li><h3>اعمل صورة مرجعية</h3><p>ولّد 4 أو 5 قطع (كرسي، شجرة، ترابيزة، لمبة) لحد ما توصل لستايل عاجبك. اختار أحلى صورة، ودي هتبقى المرجع.</p></li>
+    <li><h3>اعمل صورة مرجعية</h3><p>في الستايل شبه الواقعي الثبات أصعب، فالمرجع أهم. ولّد 4 أو 5 قطع (كرسي، شجرة، ترابيزة، لمبة) لحد ما الخامات والإضاءة يعجبوك، وارفع أحلى صورة مع كل طلب.</p></li>
     <li><h3>ارفع المرجع والدليل</h3><p>مع كل طلب ارفع صورة المرجع، وصورة البلاطة الإرشادية بنفس مساحة القطعة.</p></li>
     <li><h3>انسخ الـ Prompt</h3><p>من الدفعة الأولى. ولو الزاوية اتغيرت، اطلب تعديل على نفس الصورة بدل ما تولّد من الأول.</p></li>
     <li><h3>جرّبها في اللعبة</h3><p>افتح النموذج، ومن «جرّب صورك» حطها جنب الشخصية وجنب قطعة قديمة وقارن.</p></li>
@@ -188,7 +188,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
     <figure><img src="guides/footprint_1x2.png" alt="بلاطتين 1×2"><figcaption><bdi dir="ltr">1×2</bdi>، عرضها 768 (192)</figcaption></figure>
     <figure><img src="guides/footprint_2x2.png" alt="أربع بلاطات 2×2"><figcaption><bdi dir="ltr">2×2</bdi>، عرضها 1024 (256)</figcaption></figure>
     <figure><img src="guides/footprint_3x1.png" alt="ثلاث بلاطات 3×1"><figcaption><bdi dir="ltr">3×1</bdi>، عرضها 1024 (256)</figcaption></figure>
-    <figure><img src="guides/character_150.png" alt="طول الشخصية فوق بلاطة"><figcaption>الشخصية: 600 (150 في اللعبة)، والخط عند 42% بيوضح حجم الراس</figcaption></figure>
+    <figure><img src="guides/character_150.png" alt="طول الشخصية فوق بلاطة"><figcaption>الشخصية: 600 (150 في اللعبة)، والخط عند 13% بيوضح حجم الراس (7.5 رؤوس)</figcaption></figure>
   </div>
 </div></section>
 
@@ -216,8 +216,8 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
     <li>مفيش ظل على الأرض، لأن اللعبة بترسم الظل بنفسها.</li>
     <li>مفيش كلام ولا لوجو ولا علامة مائية ظاهرة.</li>
     <li>أسفل نقطة في الصورة هي قاعدة القطعة، مش مسافة فاضية.</li>
-    <li>حجمها منطقي جنب الشخصية: الكرسي يوصل لوسطها، والباب أطول منها.</li>
-    <li>الألوان من الباليتة، ومفيش لون فسفوري غريب.</li>
+    <li>المقاس واقعي: البلاطة حوالي متر، وقعدة الكرسي عند ركبة الشخصية، والباب أطول منها.</li>
+    <li>الألوان هادية ومن الباليتة، ومفيش ألوان فاقعة ولا شكل كرتوني أو لعبة بلاستيك.</li>
     <li>الأطراف نضيفة ومفيش هالة بيضا حوالين القطعة.</li>
     <li>شخصيات نفس الزي: الوش والجسم والوقفة متطابقين في الأمام والخلف.</li>
     <li>الاستخدام التجاري مسموح في شروط الأداة.</li>
@@ -230,18 +230,19 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
 
 <script>
 {
-const DEFAULT_STYLE = `Game asset for a cozy 2D isometric social game.
+const DEFAULT_STYLE = `Semi-realistic isometric game art for a modern social game aimed at young adults.
 True 2:1 isometric projection (ground lines at 26.57 degrees), orthographic camera, no perspective distortion.
-Soft flat cartoon style: clean rounded shapes, 3-tone cel shading, no black outlines, no texture noise, no photorealism.
-Light from the upper right: top faces brightest, right faces medium, left faces darkest.
-Warm cheerful palette: coral #FF7A66, teal #2A9D8F, sunny yellow #FFC93C, warm wood #C98D5A, cream stone #EFE4CF, deep ink #2B2D42.
+Realistic proportions and real-world scale, believable materials (wood grain, brushed metal, stone, fabric folds), fine detail that still reads at small size.
+Soft global illumination with a warm key light from the upper right: top faces brightest, right faces medium, left faces in soft shadow. Subtle ambient occlusion in corners.
+Muted, natural, urban palette with restrained accents: terracotta #C8553D, deep teal #1F6F78, sand #D9C3A0, brass #B08D57, olive #6B7F4A, off-white #EDE6DA, charcoal #2B2D33.
+Not cartoon, not chibi, not cute, no oversized heads, no outlines, no toy-like plastic look.
 One object only, centered, fully inside the frame, transparent background, no ground plane, no cast shadow, no text, no logo, no border.`;
 
-const ICON_STYLE = `Game UI icon for a cozy cartoon game. Soft flat style, 3-tone cel shading, no black outlines.
-Palette: coral #FF7A66, teal #2A9D8F, sunny yellow #FFC93C, deep ink #2B2D42.
-Straight-on view with a slight 3/4 tilt, bold silhouette that reads at 64 px, centered, transparent background, no text.`;
+const ICON_STYLE = `Semi-realistic game UI icon for a modern social game aimed at young adults.
+Detailed rendered object with believable materials and soft studio lighting from the upper right, muted palette with terracotta #C8553D, deep teal #1F6F78, brass #B08D57 and charcoal #2B2D33.
+Not cartoon, not cute. Three-quarter view, strong silhouette that still reads at 64 px, centered, transparent background, no text.`;
 
-const PALETTE = [['#FF7A66','مرجاني: اللون الأساسي'],['#2A9D8F','تركواز'],['#FFC93C','أصفر شمسي'],['#C98D5A','خشب'],['#EFE4CF','حجر كريمي'],['#2B2D42','حبر غامق'],['#7FB05A','نجيلة'],['#3D93A3','بحر']];
+const PALETTE = [['#C8553D','طوبي: لون التمييز'],['#1F6F78','تركواز غامق'],['#D9C3A0','رملي'],['#B08D57','نحاسي'],['#6B7F4A','زيتوني'],['#EDE6DA','أوف وايت'],['#2B2D33','فحمي']];
 
 const SIZES = [['1×1',128,'كرسي، شجرة، لمبة'],['2×1 / 1×2',192,'محل، بوابة، كنبة'],['2×2',256,'نافورة، مسرح صغير'],['3×1',256,'كاونتر طويل'],['شخصية',100,'العرض تقريباً 100، والطول 150']];
 
@@ -250,10 +251,10 @@ const TEMPLATES = [
 Subject: {SUBJECT}.
 Footprint: exactly {FOOTPRINT} isometric floor tile(s), the base sits flat on a 2:1 diamond.
 The front corner of the base touches the bottom center of the image.
-Scale: a standing character is about 1.2 tile widths tall.`},
+Real-world scale: one tile is about 1 metre; a chair seat is at knee height of a 1.75 m adult.`},
   {id:'char',name:'شخصية: أمام',note:'الشخصية باصة لتحت ناحية اليمين، واللعبة بتعكسها للشمال.',tpl:`{STYLE}
-Full-body chibi character: {SUBJECT}.
-Big head (about 42% of the height), short body, relaxed standing pose, arms down at the sides.
+Full-body character: {SUBJECT}.
+Realistic adult proportions, about 7.5 heads tall, natural face, relaxed confident standing pose, arms down at the sides.
 Facing toward the lower right (three-quarter front view), seen from above at the isometric game angle.
 Feet at the bottom center of the image.`},
   {id:'charback',name:'شخصية: خلف',note:'نفس الشخصية من ضهرها. ارفع صورة الأمام معاها.',tpl:`{STYLE}
@@ -269,42 +270,42 @@ Keep everything else identical. Feet at the bottom center of the image.`},
 Icon: {SUBJECT}.
 Square image, the object fills about 85% of it.`},
   {id:'portrait',name:'صورة NPC للحوار',note:'بورتريه نص جسم يظهر في صندوق الكلام.',tpl:`{ICON}
-Bust portrait of a friendly game character for a dialogue box: {SUBJECT}.
-Head and shoulders, facing slightly left, warm smile, square image.`},
+Semi-realistic bust portrait for a dialogue box: {SUBJECT}.
+Head and shoulders, realistic facial features, facing slightly left, natural expression, soft key light from the upper right, square image.`},
 ];
 
 // The first batch: everything the prototype draws today.
 const ITEMS = [
-  {id:'prop_chair_cafe_1x1',kind:'prop',fp:'1x1',t:'كرسي الكافيه',s:'a small café chair, coral painted wood, simple rounded backrest'},
-  {id:'prop_table_cafe_1x1',kind:'prop',fp:'1x1',t:'ترابيزة الكافيه',s:'a small round café table with a cream top and a dark wood pedestal, one white coffee cup on top'},
-  {id:'prop_counter_cafe_3x1',kind:'prop',fp:'3x1',t:'كاونتر الكافيه',s:'a long café counter with a dark wood front, a cream stone top and three pastries under small glass domes'},
-  {id:'prop_coffee_machine_1x1',kind:'prop',fp:'1x1',t:'ماكينة القهوة',s:'a retro espresso machine in brushed steel with a small red light and a wisp of steam'},
-  {id:'prop_plant_pot_1x1',kind:'prop',fp:'1x1',t:'زرعة',s:'a leafy green plant in a coral clay pot'},
-  {id:'prop_bench_park_1x1',kind:'prop',fp:'1x1',t:'دكة الميدان',s:'a wooden park bench with a backrest, warm wood planks and dark metal legs'},
-  {id:'prop_lamp_street_1x1',kind:'prop',fp:'1x1',t:'عمود النور',s:'a slim dark street lamp, about two characters tall, with a warm glowing round bulb on top'},
-  {id:'prop_board_quests_1x1',kind:'prop',fp:'1x1',t:'لوحة المهام',s:'a wooden notice board on two posts with a coral frame and pinned paper notes'},
-  {id:'prop_stall_clothes_2x1',kind:'prop',fp:'2x1',t:'محل اللبس',s:'a small market clothes stall with a coral and white striped awning, a wooden counter and folded colourful t-shirts'},
-  {id:'prop_cabinet_arcade_1x1',kind:'prop',fp:'1x1',t:'ماكينة ألعاب',s:'an arcade cabinet with a dark purple body, a glowing colourful screen and a coral top'},
-  {id:'prop_gate_arcade_1x2',kind:'prop',fp:'1x2',t:'بوابة الألعاب',s:'an arched gate with two dark purple pillars and a coral top beam, a glowing portal of coral, yellow and teal light between the pillars'},
-  {id:'prop_fountain_plaza_2x2',kind:'prop',fp:'2x2',t:'النافورة',s:'a round cream stone fountain with a central pillar, a small upper bowl and sparkling turquoise water'},
-  {id:'prop_tree_round_1x1_a',kind:'prop',fp:'1x1',t:'شجرة (نسخة أ)',s:'a round leafy cartoon tree with a short brown trunk and a lush green canopy of soft rounded clusters'},
-  {id:'prop_tree_round_1x1_b',kind:'prop',fp:'1x1',t:'شجرة (نسخة ب)',s:'a taller cartoon tree with an oval canopy in a slightly yellow-green tone and a short brown trunk'},
-  {id:'prop_flowers_bed_1x1',kind:'prop',fp:'1x1',t:'ورد',s:'a low cluster of small flowers in pink, yellow and blue with a few green leaves'},
-  {id:'prop_fanous_ramadan_1x1',kind:'prop',fp:'1x1',t:'فانوس رمضان (موسمي)',s:'a traditional Egyptian Ramadan fanous lantern on a short stand, coloured glass panels glowing warmly'},
-  {id:'char_base_front',kind:'char',t:'الشخصية الأساسية: أمام',s:'a friendly young person with light brown skin, short dark brown hair, a coral t-shirt, blue jeans and dark sneakers'},
-  {id:'char_base_back',kind:'charback',t:'الشخصية الأساسية: خلف',s:'a friendly young person with light brown skin, short dark brown hair, a coral t-shirt, blue jeans and dark sneakers'},
-  {id:'outfit_teal_front',kind:'outfit',t:'زي: تيشيرت تركواز',s:'a teal t-shirt with the same jeans and sneakers'},
-  {id:'outfit_sun_front',kind:'outfit',t:'زي: تيشيرت أصفر',s:'a sunny yellow t-shirt with the same jeans and sneakers'},
-  {id:'outfit_hoodie_front',kind:'outfit',t:'زي: هودي',s:'a cozy cream hoodie with a coral drawstring, dark joggers and white sneakers'},
-  {id:'outfit_galabeya_front',kind:'outfit',t:'زي العيد: جلابية',s:'a festive white galabeya with coral embroidery around the collar and sleeves, and brown sandals'},
-  {id:'hat_cap',kind:'icon',t:'كاب',s:'a teal baseball cap'},
-  {id:'hat_crown',kind:'icon',t:'تاج',s:'a small golden crown with one red gem'},
-  {id:'hat_flower',kind:'icon',t:'وردة للشعر',s:'a pink flower hair clip with a yellow center'},
-  {id:'hat_phones',kind:'icon',t:'سماعات',s:'over-ear headphones with a dark band and coral ear cups'},
-  {id:'icon_coin',kind:'icon',t:'العملة',s:'a gold coin with a simple raised star'},
-  {id:'icon_gem',kind:'icon',t:'الجوهرة',s:'a faceted turquoise gem with a small sparkle'},
-  {id:'icon_quest',kind:'icon',t:'المهام',s:'a rolled paper scroll tied with a coral ribbon'},
-  {id:'icon_shop',kind:'icon',t:'المحل',s:'a small coral shopping bag with rope handles'},
+  {id:'prop_chair_cafe_1x1',kind:'prop',fp:'1x1',t:'كرسي الكافيه',s:'a modern café chair with a bent dark wood frame and a woven rattan seat'},
+  {id:'prop_table_cafe_1x1',kind:'prop',fp:'1x1',t:'ترابيزة الكافيه',s:'a small round café table with a white marble top and a black metal pedestal, one ceramic latte cup on top'},
+  {id:'prop_counter_cafe_3x1',kind:'prop',fp:'3x1',t:'كاونتر الكافيه',s:'a long specialty-coffee bar counter with a fluted dark oak front, a terrazzo top and a glass pastry case'},
+  {id:'prop_coffee_machine_1x1',kind:'prop',fp:'1x1',t:'ماكينة القهوة',s:'a professional two-group espresso machine in brushed steel with brass details and a faint wisp of steam'},
+  {id:'prop_plant_pot_1x1',kind:'prop',fp:'1x1',t:'زرعة',s:'a tall monstera plant in a matte terracotta pot'},
+  {id:'prop_bench_park_1x1',kind:'prop',fp:'1x1',t:'دكة الميدان',s:'an urban park bench with teak slats and black powder-coated steel legs'},
+  {id:'prop_lamp_street_1x1',kind:'prop',fp:'1x1',t:'عمود النور',s:'a slim modern street lamp in charcoal metal, about 3.5 m tall, with a warm glowing lantern head'},
+  {id:'prop_board_quests_1x1',kind:'prop',fp:'1x1',t:'لوحة المهام',s:'a city notice board on two steel posts with a wooden frame, posters and pinned paper notes'},
+  {id:'prop_stall_clothes_2x1',kind:'prop',fp:'2x1',t:'محل اللبس',s:'a streetwear pop-up stall with a canvas awning, a wooden counter, folded hoodies and a rack of jackets'},
+  {id:'prop_cabinet_arcade_1x1',kind:'prop',fp:'1x1',t:'ماكينة ألعاب',s:'a modern arcade cabinet in matte black with LED edge lighting and a glowing screen'},
+  {id:'prop_gate_arcade_1x2',kind:'prop',fp:'1x2',t:'بوابة الألعاب',s:'an entrance gate of two concrete pillars and a steel beam with a neon sign frame, a soft glowing light curtain between the pillars'},
+  {id:'prop_fountain_plaza_2x2',kind:'prop',fp:'2x2',t:'النافورة',s:'a round limestone plaza fountain with a central column, an upper basin and clear water'},
+  {id:'prop_tree_round_1x1_a',kind:'prop',fp:'1x1',t:'شجرة (نسخة أ)',s:'a mature plane tree with a textured trunk and a full, natural leafy canopy'},
+  {id:'prop_tree_round_1x1_b',kind:'prop',fp:'1x1',t:'شجرة (نسخة ب)',s:'a slender olive tree with a twisted trunk and silvery green leaves'},
+  {id:'prop_flowers_bed_1x1',kind:'prop',fp:'1x1',t:'ورد',s:'a low planter of lavender and wild grasses'},
+  {id:'prop_fanous_ramadan_1x1',kind:'prop',fp:'1x1',t:'فانوس رمضان (موسمي)',s:'a large traditional Egyptian Ramadan fanous lantern in aged brass with coloured glass panels glowing warmly'},
+  {id:'char_base_front',kind:'char',t:'الشخصية الأساسية: أمام',s:'a man in his early twenties with light brown skin, short dark hair with a fade, a plain white t-shirt, dark straight jeans and white sneakers'},
+  {id:'char_base_back',kind:'charback',t:'الشخصية الأساسية: خلف',s:'a man in his early twenties with light brown skin, short dark hair with a fade, a plain white t-shirt, dark straight jeans and white sneakers'},
+  {id:'outfit_oversized_front',kind:'outfit',t:'زي: تيشيرت أوفر سايز',s:'an oversized deep teal t-shirt with the same jeans and sneakers'},
+  {id:'outfit_bomber_front',kind:'outfit',t:'زي: جاكيت بومبر',s:'a black bomber jacket over the white t-shirt, with the same jeans and sneakers'},
+  {id:'outfit_hoodie_front',kind:'outfit',t:'زي: هودي',s:'a heavyweight sand-coloured hoodie, charcoal cargo pants and high-top sneakers'},
+  {id:'outfit_galabeya_front',kind:'outfit',t:'زي العيد: جلابية',s:'an elegant white galabeya with subtle embroidery around the collar, and brown leather sandals'},
+  {id:'hat_cap',kind:'icon',t:'كاب',s:'a black fitted baseball cap'},
+  {id:'hat_sunglasses',kind:'icon',t:'نضارة شمس',s:'dark aviator sunglasses with thin gold frames'},
+  {id:'hat_beanie',kind:'icon',t:'بيني (طاقية)',s:'a ribbed knit beanie in olive'},
+  {id:'hat_phones',kind:'icon',t:'سماعات',s:'wireless over-ear headphones in matte charcoal'},
+  {id:'icon_coin',kind:'icon',t:'العملة',s:'a brass coin with an engraved geometric pattern'},
+  {id:'icon_gem',kind:'icon',t:'الجوهرة',s:'a faceted deep teal gem'},
+  {id:'icon_quest',kind:'icon',t:'أيقونة المهام',s:'a leather notebook with a brass clasp'},
+  {id:'icon_shop',kind:'icon',t:'أيقونة المحل',s:'a kraft paper shopping bag with rope handles'},
 ];
 const KINDS = [['all','الكل'],['prop','ديكور'],['char','شخصيات'],['outfit','أزياء'],['icon','أيقونات']];
 const KIND_NAME = {prop:'ديكور',char:'شخصية',charback:'شخصية',outfit:'زي',icon:'أيقونة'};
@@ -375,21 +376,23 @@ function drawHero() {
       s += `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${fill}" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`;
     }
     const o = [P(ox, oy, 0, 0), P(ox, oy, w, 0), P(ox, oy, w, d), P(ox, oy, 0, d)];
-    return s + `<polygon points="${o.map(p => p.join(',')).join(' ')}" fill="none" stroke="#ff7a66" stroke-width="4"/>`;
+    return s + `<polygon points="${o.map(p => p.join(',')).join(' ')}" fill="none" stroke="#c8553d" stroke-width="4"/>`;
   };
   const label = (x, y, t) => `<text direction="ltr" x="${x}" y="${y}" fill="#fff" font-size="17" font-weight="700" text-anchor="middle" font-family="Baloo Bhaijaan 2, system-ui">${t}</text>`;
   let s = '';
-  s += dia(110, 200, 1, 1, '#8fc46a') + label(110, 292, '1×1 · 128');
-  s += dia(300, 170, 2, 1, '#e2c48f') + label(270, 292, '2×1 · 192');
-  s += dia(500, 140, 2, 2, '#efe4cf') + label(500, 292, '2×2 · 256');
+  s += dia(110, 200, 1, 1, '#7d8f5c') + label(110, 292, '1×1 · 128');
+  s += dia(300, 170, 2, 1, '#c9b18a') + label(270, 292, '2×1 · 192');
+  s += dia(500, 140, 2, 2, '#d9cfbf') + label(500, 292, '2×2 · 256');
   // A character on the 1×1 tile, 150 px tall at this drawing's scale (tile 120 wide → 150 × 120/128).
   const cx = 110, fy = 230, h = 140;
-  s += `<ellipse cx="${cx}" cy="${fy}" rx="24" ry="9" fill="rgba(0,0,0,.25)"/>
-    <rect x="${cx - 11}" y="${fy - 26}" width="10" height="24" rx="5" fill="#3d5a80"/><rect x="${cx + 1}" y="${fy - 26}" width="10" height="24" rx="5" fill="#3d5a80"/>
-    <rect x="${cx - 18}" y="${fy - 60}" width="36" height="38" rx="11" fill="#ff7a66"/>
-    <circle cx="${cx}" cy="${fy - 82}" r="23" fill="#f2c7a5"/>
-    <path d="M${cx - 24} ${fy - 84} a24 24 0 0 1 48 0 q-12 -6 -24 -2 q-12 -4 -24 2z" fill="#5a3825"/>
-    <circle cx="${cx + 2}" cy="${fy - 80}" r="3" fill="#2b2d42"/><circle cx="${cx + 15}" cy="${fy - 80}" r="3" fill="#2b2d42"/>
+  s += `<ellipse cx="${cx}" cy="${fy}" rx="18" ry="7" fill="rgba(0,0,0,.25)"/>
+    <rect x="${cx - 9}" y="${fy - 66}" width="8" height="64" rx="3" fill="#2b2d33"/><rect x="${cx + 1}" y="${fy - 66}" width="8" height="64" rx="3" fill="#2b2d33"/>
+    <rect x="${cx - 11}" y="${fy - 6}" width="10" height="5" rx="2" fill="#ede6da"/><rect x="${cx + 1}" y="${fy - 6}" width="10" height="5" rx="2" fill="#ede6da"/>
+    <rect x="${cx - 16}" y="${fy - 70}" width="6" height="44" rx="3" fill="#c9a27e"/><rect x="${cx + 10}" y="${fy - 70}" width="6" height="44" rx="3" fill="#c9a27e"/>
+    <path d="M${cx - 15} ${fy - 118} h30 l2 52 h-34z" fill="#ede6da"/>
+    <rect x="${cx - 4}" y="${fy - 125}" width="8" height="8" fill="#c9a27e"/>
+    <ellipse cx="${cx}" cy="${fy - 132}" rx="9" ry="10.5" fill="#c9a27e"/>
+    <path d="M${cx - 9.5} ${fy - 133} a9.5 10 0 0 1 19 0 q-9 -4 -19 0z" fill="#2b2d33"/>
     <line x1="${cx - 50}" y1="${fy}" x2="${cx - 50}" y2="${fy - h}" stroke="#ffc93c" stroke-width="3"/>
     <line x1="${cx - 58}" y1="${fy}" x2="${cx - 42}" y2="${fy}" stroke="#ffc93c" stroke-width="3"/>
     <line x1="${cx - 58}" y1="${fy - h}" x2="${cx - 42}" y2="${fy - h}" stroke="#ffc93c" stroke-width="3"/>`;

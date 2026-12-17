@@ -8,14 +8,14 @@
 
   // ---------- Catalogue ----------
   const SHOP = [
-    { id: 'shirt-coral', kind: 'shirt', name: 'تيشيرت مرجاني', color: '#ff7a66', price: 0 },
-    { id: 'shirt-teal', kind: 'shirt', name: 'تيشيرت تركواز', color: '#2a9d8f', price: 20 },
-    { id: 'shirt-sun', kind: 'shirt', name: 'تيشيرت أصفر', color: '#ffc93c', price: 20 },
-    { id: 'shirt-ink', kind: 'shirt', name: 'تيشيرت أسود', color: '#2b2d42', price: 50 },
+    { id: 'shirt-coral', kind: 'shirt', name: 'تيشيرت أبيض', color: '#e6e1d8', price: 0 },
+    { id: 'shirt-teal', kind: 'shirt', name: 'تيشيرت أوفر سايز', color: '#1f6f78', price: 20 },
+    { id: 'shirt-sun', kind: 'shirt', name: 'هودي رملي', color: '#c9b08a', price: 20 },
+    { id: 'shirt-ink', kind: 'shirt', name: 'جاكيت بومبر', color: '#25272d', price: 50 },
     { id: 'cap', kind: 'hat', name: 'كاب', price: 30 },
-    { id: 'flower', kind: 'hat', name: 'وردة للشعر', price: 40 },
+    { id: 'flower', kind: 'hat', name: 'بيني', price: 40 },
     { id: 'phones', kind: 'hat', name: 'سماعات', price: 60 },
-    { id: 'crown', kind: 'hat', name: 'تاج', price: 120 },
+    { id: 'crown', kind: 'hat', name: 'نضارة شمس', price: 120 },
   ];
   const QUESTS = [
     { id: 'coins', title: 'اجمع 5 عملات من الأرض', goal: 5, reward: 20 },
@@ -34,24 +34,24 @@
   let S = fresh();
 
   // ---------- Characters ----------
-  const SKINS = ['#f6d1b1', '#e8b48f', '#c98e64', '#9a6542', '#f2c7a5'];
+  const SKINS = ['#e3bfa0', '#c99a78', '#a8774f', '#7d5538', '#d9ae8c'];
   const HAIRS = ['#2b2018', '#5a3825', '#1c1c24', '#b5652f', '#e0b45a'];
   const makeChar = (name, x, y, look, seed) => ({
     name, x, y, look, seed, path: [], phase: 0, front: true, right: true,
     emote: null, bubble: null, idle: 1 + seed * 3, nextLine: 4 + seed * 10,
   });
-  const player = makeChar('انت', S.x, S.y, { skin: SKINS[0], hair: HAIRS[1], shirt: '#ff7a66', pants: '#3d5a80' }, 0.5);
+  const player = makeChar('انت', S.x, S.y, { skin: SKINS[1], hair: HAIRS[2], shirt: '#e6e1d8', pants: '#2f3a4a' }, 0.5);
   player.isPlayer = true;
 
   const rng = makeRng(42);
   const BOT_NAMES = ['سارة', 'عمر', 'ليلى', 'يوسف', 'نور', 'كريم'];
-  const SHIRTS = ['#4ecdc4', '#ffc93c', '#9b5de5', '#2a9d8f', '#ff8fab', '#5e81ac'];
+  const SHIRTS = ['#1f6f78', '#c9b08a', '#6b7f4a', '#25272d', '#8a5a44', '#4a5568'];
   const HATS = [null, 'cap', 'flower', null, 'phones', 'crown'];
   const bots = BOT_NAMES.map((name, k) => {
     const spots = [[11, 15], [15, 11], [6, 6], [20, 14], [10, 13], [16, 16]];
     return makeChar(name, spots[k][0] + 0.5, spots[k][1] + 0.5, {
       skin: SKINS[k % SKINS.length], hair: HAIRS[(k + 2) % HAIRS.length],
-      shirt: SHIRTS[k], pants: ['#3d405b', '#264653', '#6d597a'][k % 3], hat: HATS[k], long: k % 2 === 0,
+      shirt: SHIRTS[k], pants: ['#2f3a4a', '#3b3b3b', '#5b5446'][k % 3], hat: HATS[k], long: k % 2 === 0,
     }, rng());
   });
   const chars = [player, ...bots];
@@ -154,9 +154,9 @@
     document.querySelectorAll('canvas[data-hat]').forEach((c) => hatPreview(c.getContext('2d'), c.dataset.hat));
   }
   function hatPreview(g, kind) {
-    const fake = { x: 0, y: 0, look: { skin: '#f2c7a5', hair: '#5a3825', shirt: '#ff7a66', pants: '#3d5a80', hat: kind }, path: [], phase: 0, front: true, right: true, seed: 0 };
-    g.translate(44, 118);
-    g.scale(0.6, 0.6);
+    const fake = { x: 0, y: 0, look: { skin: '#c99a78', hair: '#1c1c24', shirt: '#e6e1d8', pants: '#2f3a4a', hat: kind }, path: [], phase: 0, front: true, right: true, seed: 0 };
+    g.translate(44, 196);
+    g.scale(1.15, 1.15);
     ART.character(g, fake, 0);
   }
 
@@ -492,10 +492,10 @@
       if (!o.interact) continue;
       const label = { quests: 'المهام', shop: 'المحل', arcade: 'الألعاب' }[o.interact];
       const s = ISO.toScreen(o.x + o.w / 2, o.y + o.d / 2);
-      const v = toView(s.x, s.y - (o.interact === 'arcade' ? 200 : 150) + Math.sin(now * 3) * 6);
+      const v = toView(s.x, s.y - (o.interact === 'arcade' ? 300 : 225) + Math.sin(now * 3) * 6);
       ctx.font = '700 14px "Baloo Bhaijaan 2", system-ui, sans-serif';
       const w = ctx.measureText(label).width + 22;
-      ctx.fillStyle = '#ff6b5b';
+      ctx.fillStyle = '#c8553d';
       ctx.beginPath(); ctx.roundRect(v.x - w / 2, v.y - 14, w, 28, 14); ctx.fill();
       ctx.beginPath(); ctx.moveTo(v.x - 6, v.y + 13); ctx.lineTo(v.x + 6, v.y + 13); ctx.lineTo(v.x, v.y + 20); ctx.fill();
       ctx.fillStyle = '#fff';
@@ -504,10 +504,10 @@
 
     for (const c of chars) {
       const s = ISO.toScreen(c.x, c.y);
-      const head = toView(s.x, s.y - 140);
+      const head = toView(s.x, s.y - 165);
       ctx.font = '600 13px "Baloo Bhaijaan 2", system-ui, sans-serif';
       const w = ctx.measureText(c.name).width + 16;
-      ctx.fillStyle = c.isPlayer ? '#ff6b5b' : 'rgba(25,30,40,.62)';
+      ctx.fillStyle = c.isPlayer ? '#c8553d' : 'rgba(25,30,40,.62)';
       ctx.beginPath(); ctx.roundRect(head.x - w / 2, head.y - 10, w, 20, 10); ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.fillText(c.name, head.x, head.y + 1);

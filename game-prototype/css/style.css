@@ -1,13 +1,13 @@
 :root {
   color-scheme: light dark;
-  --sea: light-dark(#3d93a3, #173f49);
+  --sea: light-dark(#1f5f67, #123a40);
   --panel: light-dark(#fffaf2, #22252e);
   --ink: light-dark(#2b2d42, #f3ede4);
   --soft: light-dark(#6b6f80, #a9adb9);
   --line: light-dark(#eadfcd, #3a3e4a);
-  --coral: #ff6b5b;
+  --coral: #c8553d;
   --coral-ink: #c8402f;
-  --teal: #2a9d8f;
+  --teal: #1f6f78;
   --sun: #ffc93c;
 }
 :root[data-theme=light] { color-scheme: light; }
