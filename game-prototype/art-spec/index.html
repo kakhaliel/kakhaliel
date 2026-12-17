@@ -220,6 +220,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
     <li>الألوان هادية ومن الباليتة، ومفيش ألوان فاقعة ولا شكل كرتوني أو لعبة بلاستيك.</li>
     <li>الأطراف نضيفة ومفيش هالة بيضا حوالين القطعة.</li>
     <li>شخصيات نفس الزي: الوش والجسم والوقفة متطابقين في الأمام والخلف.</li>
+    <li>مفيش حاجة في جنب واحد بس (ساعة، شنطة، كتابة)، لأن اللعبة بتعكس الشخصية لما تمشي شمال.</li>
     <li>الاستخدام التجاري مسموح في شروط الأداة.</li>
   </ul>
 </div></section>
@@ -235,7 +236,7 @@ True 2:1 isometric projection (ground lines at 26.57 degrees), orthographic came
 Realistic proportions and real-world scale, believable materials (wood grain, brushed metal, stone, fabric folds), fine detail that still reads at small size.
 Soft global illumination with a warm key light from the upper right: top faces brightest, right faces medium, left faces in soft shadow. Subtle ambient occlusion in corners.
 Muted, natural, urban palette with restrained accents: terracotta #C8553D, deep teal #1F6F78, sand #D9C3A0, brass #B08D57, olive #6B7F4A, off-white #EDE6DA, charcoal #2B2D33.
-Not cartoon, not chibi, not cute, no oversized heads, no outlines, no toy-like plastic look.
+Thin, subtle dark linework on the edges, like a finely inked illustration. Not cartoon, not chibi, not cute, no oversized heads, no toy-like plastic look.
 One object only, centered, fully inside the frame, transparent background, no ground plane, no cast shadow, no text, no logo, no border.`;
 
 const ICON_STYLE = `Semi-realistic game UI icon for a modern social game aimed at young adults.
@@ -255,6 +256,8 @@ Real-world scale: one tile is about 1 metre; a chair seat is at knee height of a
   {id:'char',name:'شخصية: أمام',note:'الشخصية باصة لتحت ناحية اليمين، واللعبة بتعكسها للشمال.',tpl:`{STYLE}
 Full-body character: {SUBJECT}.
 Realistic adult proportions, about 7.5 heads tall, natural face, relaxed confident standing pose, arms down at the sides.
+Soft even light from the front and above, so the picture still looks right when the game mirrors it.
+No left/right-specific details: no watch, no logo or text, no side bag, nothing worn on one side only.
 Facing toward the lower right (three-quarter front view), seen from above at the isometric game angle.
 Feet at the bottom center of the image.`},
   {id:'charback',name:'شخصية: خلف',note:'نفس الشخصية من ضهرها. ارفع صورة الأمام معاها.',tpl:`{STYLE}

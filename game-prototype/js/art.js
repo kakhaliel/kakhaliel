@@ -340,9 +340,11 @@ const ART = (() => {
     ctx.rotate(tilt);
     if (!c.right) ctx.scale(-1, 1);
 
-    if (c.sprite) {
-      const h = 150, w = h * c.sprite.naturalWidth / c.sprite.naturalHeight;
-      ctx.drawImage(c.sprite, -w / 2, -h, w, h);
+    // A picture from the art pipeline: front and back views, both facing right; left is mirrored.
+    const pic = !c.front && c.spriteBack ? c.spriteBack : c.sprite;
+    if (pic) {
+      const h = 150, w = h * pic.naturalWidth / pic.naturalHeight;
+      ctx.drawImage(pic, -w / 2, -h, w, h);
       ctx.restore();
       return;
     }

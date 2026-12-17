@@ -220,13 +220,33 @@
 
   // ---------- Your own images ----------
   let placing = null;
+  // Load an image and cut away empty transparent margins, so size and anchor come from the art itself.
+  const trim = (im) => {
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++)
+      for (let x = 0; x < c.width; x++)
+        if (d[(y * c.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return Promise.resolve(im);
+    const out = document.createElement('canvas');
+    out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(c, -x0, -y0);
+    return new Promise((res) => { const t = new Image(); t.onload = () => res(t); t.src = out.toDataURL(); });
+  };
   const loadImg = (file) => new Promise((res, rej) => {
-    const url = URL.createObjectURL(file);
     const im = new Image();
-    im.onload = () => res(im);
+    im.onload = () => res(trim(im));
     im.onerror = rej;
-    im.src = url;
+    im.src = typeof file === 'string' ? file : URL.createObjectURL(file);
   });
+  // The main character's own art.
+  Promise.all([loadImg('assets/char_base_front.png'), loadImg('assets/char_base_back.png')])
+    .then(([f, b]) => { player.sprite = f; player.spriteBack = b; player.art = [f, b]; })
+    .catch(() => {});
   $('f-item').addEventListener('change', async (e) => {
     const f = e.target.files[0];
     if (!f) return;
@@ -243,7 +263,15 @@
     closePanel();
     toast('الشخصية اتغيرت، جرب تمشي بيها');
   });
-  $('b-reset-char').addEventListener('click', () => { player.sprite = null; toast('رجعت الشخصية الأصلية'); });
+  $('f-char-back').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    player.spriteBack = await loadImg(f);
+    e.target.value = '';
+    closePanel();
+    toast('صورة الضهر اتحطت، امشي لفوق عشان تشوفها');
+  });
+  $('b-reset-char').addEventListener('click', () => { [player.sprite, player.spriteBack] = player.art || [null, null]; toast('رجعت الشخصية الأصلية'); });
 
   // ---------- Movement ----------
   const tileOf = (c) => ({ i: Math.floor(c.x), j: Math.floor(c.y) });
