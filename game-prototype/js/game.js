@@ -163,6 +163,7 @@
   function applyOutfit() {
     player.look.shirt = SHOP.find((s) => s.id === S.shirt).color;
     player.look.hat = S.hat;
+    wearArt();
   }
 
   // ---------- Panels ----------
@@ -275,12 +276,29 @@
     im.src = typeof file === 'string' ? file : URL.createObjectURL(file);
   });
 
-  // The main character's own art: still pictures, and walk sheets when they exist.
-  Promise.all([loadImg('assets/char_base_front.png'), loadImg('assets/char_base_back.png')])
-    .then(([f, b]) => { player.sprite = f; player.spriteBack = b; player.art = [f, b]; })
-    .catch(() => {});
-  loadSheet('assets/char_base_walk_front.png').then((f) => { player.walkFront = f; }).catch(() => {});
-  loadSheet('assets/char_base_walk_back.png').then((f) => { player.walkBack = f; }).catch(() => {});
+  // The main character's art, per outfit: front, back, then walk sheets if they exist.
+  // An outfit with no pictures of its own wears the base ones.
+  const OUTFIT_FILES = {
+    base: ['char_base_front', 'char_base_back', 'char_base_walk_front', 'char_base_walk_back'],
+    'shirt-ink': ['outfit_bomber_front', 'outfit_bomber_back'],
+  };
+  const outfitArt = {};
+  for (const [id, [front, back, walkFront, walkBack]] of Object.entries(OUTFIT_FILES)) {
+    const a = {};
+    const sheet = (name, key) => name ? loadSheet(`assets/${name}.png`).then((x) => { a[key] = x; }).catch(() => {}) : null;
+    Promise.all([
+      loadImg(`assets/${front}.png`).then((x) => { a.front = x; }),
+      loadImg(`assets/${back}.png`).then((x) => { a.back = x; }),
+      sheet(walkFront, 'walkFront'), sheet(walkBack, 'walkBack'),
+    ]).then(() => { outfitArt[id] = a; wearArt(); }).catch(() => {});
+  }
+  function wearArt() {
+    const a = outfitArt[S.shirt] || outfitArt.base;
+    if (!a) return;
+    player.sprite = a.front; player.spriteBack = a.back;
+    player.walkFront = a.walkFront; player.walkBack = a.walkBack;
+    player.art = [a.front, a.back];
+  }
   $('f-item').addEventListener('change', async (e) => {
     const f = e.target.files[0];
     if (!f) return;
