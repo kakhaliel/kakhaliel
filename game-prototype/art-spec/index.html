@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الميدان: مواصفات الجرافيك</title>
+<meta name="claude:search" content="Art spec and prompt templates in Arabic for a 2D isometric social game whose art is made with an AI image model. It shows the 2:1 tile grid, footprint and character sizes, light direction, a shared style block you can edit, prompt templates for props, characters, outfits and icons, a first batch of assets with copy buttons and done ticks, guide images, file naming and a check list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1b1d24);--ink:light-dark(#2b2d42,#f3ede4);--soft:light-dark(#62667a,#a9adb9);--line:light-dark(#eadfcd,#343844);--card:light-dark(#fff,#23262f);--sea:light-dark(#3d93a3,#173f49);--coral:#ff6b5b;--teal:#2a9d8f;--sun:#ffc93c;--code:light-dark(#f6efe3,#15171c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:800}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 8px}
+h3{font-size:20px;margin:0 0 4px;line-height:1.2}
+p{max-width:70ch}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--code);padding:1px 6px;border-radius:6px;font-size:.88em;overflow-wrap:anywhere}
+pre{background:var(--code);padding:14px 16px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;margin:0;text-align:left}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+button:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--line)}
+
+/* Hero */
+.hero{background:var(--sea);color:#fff;padding:36px 0 30px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center}
+.hero p{font-size:19px;margin:0 0 16px;opacity:.95}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.rules li{background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px}
+.rules b{display:block;font-size:28px;line-height:1.1;font-weight:800}
+.rules span{font-size:15px;opacity:.9}
+#hero-svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+nav.toc{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:6px 12px;border-radius:12px}
+nav.toc a:hover{background:var(--line)}
+@media(max-width:900px){nav.toc{position:static}}
+
+section{padding:40px 0;border-bottom:2px solid var(--line)}
+.lead{color:var(--soft);margin:0 0 18px}
+
+/* Size rows */
+.sizes{display:grid;gap:10px}
+.size{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:12px;align-items:center}
+.size .track{background:var(--line);border-radius:10px;height:28px;overflow:hidden}
+.size .track i{display:block;height:100%;background:var(--teal);border-radius:10px}
+.size small{color:var(--soft)}
+@media(max-width:600px){.size{grid-template-columns:80px minmax(0,1fr)}.size small{grid-column:1/-1}}
+
+/* Style editor */
+.style-box textarea{width:100%;min-height:170px;font:14px/1.55 ui-monospace,Menlo,monospace;direction:ltr;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--code);color:var(--ink);resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.palette{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.palette li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:14px;box-shadow:inset 0 0 0 2px var(--line);font-size:15px}
+.palette i{width:30px;height:30px;border-radius:9px;display:block}
+
+/* Templates */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:inset 0 0 0 2px var(--line);display:flex;flex-direction:column;gap:10px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.card .row{margin-top:auto}
+
+/* Batch */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--line)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-weight:700}
+.progress .track{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.progress .track i{display:block;height:100%;background:var(--coral)}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
+.item input{width:26px;height:26px;accent-color:var(--teal);margin:0 auto}
+.item.done{opacity:.55}
+.item .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.tag{background:var(--line);color:var(--ink);border-radius:8px;padding:0 8px;font-weight:600}
+.item details{grid-column:2/-1}
+.item summary{cursor:pointer;color:var(--soft);font-size:14px}
+.item summary+pre{margin-top:8px}
+@media(max-width:600px){.item{grid-template-columns:36px minmax(0,1fr)}.item>button{grid-column:2}}
+
+/* Steps & checks */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:16px;box-shadow:inset 0 0 0 2px var(--line)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;margin-bottom:8px}
+.steps p{margin:0;color:var(--soft);font-size:15px}
+.checks{columns:2 300px;gap:24px;padding-inline-start:20px}
+.checks li{margin-bottom:6px;break-inside:avoid}
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.guides figure{margin:0;background:var(--card);border-radius:16px;padding:12px;box-shadow:inset 0 0 0 2px var(--line);text-align:center}
+.guides img{max-width:100%;height:140px;object-fit:contain;display:block;margin:0 auto 6px;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:10px}
+.guides figcaption{font-size:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:10px;border-bottom:2px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+footer{padding:28px 0 40px;color:var(--soft);font-size:15px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2d42;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>مواصفات الجرافيك</h1>
+      <p>كل صورة لازم تطلع PNG شفاف بزاوية 2:1، والضوء جاي من فوق ناحية اليمين، وقاعدة القطعة في نص أسفل الصورة. وكل الطلبات بتبتدي بنفس «بلوك الستايل».</p>
+      <ul class="rules">
+        <li><b dir="ltr">128×64</b><span>مقاس البلاطة في اللعبة</span></li>
+        <li><b dir="ltr">2:1</b><span>الزاوية، يعني خطوط الأرض مايلة 26.6°</span></li>
+        <li><b dir="ltr">150 px</b><span>طول الشخصية جوه اللعبة</span></li>
+        <li><b dir="ltr">×4</b><span>ولّد أكبر بـ 4 مرات، واللعبة بتصغّر</span></li>
+      </ul>
+    </div>
+    <svg id="hero-svg" viewBox="0 0 640 400" role="img" aria-label="بلاطات 1×1 و2×1 و2×2 جنب شخصية طولها 150 بكسل، والضوء جاي من فوق على اليمين"></svg>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#sizes">المقاسات</a>
+  <a href="#style">بلوك الستايل</a>
+  <a href="#templates">القوالب</a>
+  <a href="#batch">الدفعة الأولى</a>
+  <a href="#workflow">طريقة الشغل</a>
+  <a href="#guides">صور إرشادية</a>
+  <a href="#naming">التسمية</a>
+  <a href="#checks">قبل ما تدخّل الصورة</a>
+</div></nav>
+
+<main>
+<section id="sizes"><div class="wrap">
+  <h2>عرض القطعة بيتحدد من مساحتها على الأرض</h2>
+  <p class="lead">عرض الصورة جوه اللعبة = (العرض + العمق) × 64. الطول حر، وبيتحدد حسب القطعة. ولّد بـ 4 أضعاف المقاس، واللعبة هتصغّرها.</p>
+  <div class="sizes" id="size-rows"></div>
+  <p class="lead" style="margin-top:16px">في «جرّب صورك» جوه النموذج: خلي الحجم = (العرض + العمق) ÷ 2. يعني 1 للقطعة <bdi dir="ltr">1×1</bdi>، و1.5 للقطعة <bdi dir="ltr">2×1</bdi>، و2 للقطعة <bdi dir="ltr">2×2</bdi>.</p>
+</div></section>
+
+<section id="style"><div class="wrap style-box">
+  <h2>بلوك الستايل: ثابت في كل طلب</h2>
+  <p class="lead">ده اللي بيخلي مئات الصور تبان من نفس اللعبة. تقدر تعدله هنا، وكل الـ Prompts اللي تحت هتتغير معاه. الكتابة بالإنجليزي لأن موديلات الصور بتفهمها أدق.</p>
+  <textarea id="style-text" spellcheck="false" aria-label="بلوك الستايل"></textarea>
+  <div class="row">
+    <button data-copy-el="style-text">انسخ البلوك</button>
+    <button class="ghost" id="style-reset">رجّع الأصلي</button>
+  </div>
+  <ul class="palette" id="palette"></ul>
+</div></section>
+
+<section id="templates"><div class="wrap">
+  <h2>القوالب: غيّر الموضوع بس</h2>
+  <p class="lead">كل قالب فيه <code>{SUBJECT}</code> بتكتب مكانه وصف القطعة، و<code>{STYLE}</code> بيتحط مكانه بلوك الستايل أوتوماتيك لما تنسخ.</p>
+  <div class="cards" id="tpl-cards"></div>
+</div></section>
+
+<section id="batch"><div class="wrap">
+  <h2>الدفعة الأولى: كل اللي في النموذج</h2>
+  <p class="lead">كل سطر ليه Prompt كامل جاهز للنسخ. علّم على القطعة لما تخلصها، والعلامات بتتحفظ في المتصفح ده.</p>
+  <div class="progress"><span id="prog-text">0 من 0</span><div class="track"><i id="prog-bar" style="width:0"></i></div></div>
+  <div class="filters" id="filters" role="group" aria-label="فلتر حسب النوع"></div>
+  <ul class="items" id="items"></ul>
+</div></section>
+
+<section id="workflow"><div class="wrap">
+  <h2>طريقة الشغل: ثبّت الستايل الأول</h2>
+  <ol class="steps">
+    <li><h3>اعمل صورة مرجعية</h3><p>ولّد 4 أو 5 قطع (كرسي، شجرة، ترابيزة، لمبة) لحد ما توصل لستايل عاجبك. اختار أحلى صورة، ودي هتبقى المرجع.</p></li>
+    <li><h3>ارفع المرجع والدليل</h3><p>مع كل طلب ارفع صورة المرجع، وصورة البلاطة الإرشادية بنفس مساحة القطعة.</p></li>
+    <li><h3>انسخ الـ Prompt</h3><p>من الدفعة الأولى. ولو الزاوية اتغيرت، اطلب تعديل على نفس الصورة بدل ما تولّد من الأول.</p></li>
+    <li><h3>جرّبها في اللعبة</h3><p>افتح النموذج، ومن «جرّب صورك» حطها جنب الشخصية وجنب قطعة قديمة وقارن.</p></li>
+    <li><h3>سمّيها واحفظها</h3><p>بالتسمية اللي تحت، في فولدر <code>assets/</code>.</p></li>
+  </ol>
+</div></section>
+
+<section id="guides"><div class="wrap">
+  <h2>صور إرشادية للزاوية</h2>
+  <p class="lead">ارفع الصورة اللي بنفس مساحة القطعة مع الطلب، وقول للموديل: <code>Match the isometric angle and footprint of the attached guide.</code> الصور دي محفوظة كمان في الريبو في <code>game-prototype/art-spec/guides/</code>.</p>
+  <div class="guides">
+    <figure><img src="guides/footprint_1x1.png" alt="بلاطة 1×1"><figcaption><bdi dir="ltr">1×1</bdi>، عرضها 512 (128 في اللعبة)</figcaption></figure>
+    <figure><img src="guides/footprint_2x1.png" alt="بلاطتين 2×1"><figcaption><bdi dir="ltr">2×1</bdi>، عرضها 768 (192)</figcaption></figure>
+    <figure><img src="guides/footprint_1x2.png" alt="بلاطتين 1×2"><figcaption><bdi dir="ltr">1×2</bdi>، عرضها 768 (192)</figcaption></figure>
+    <figure><img src="guides/footprint_2x2.png" alt="أربع بلاطات 2×2"><figcaption><bdi dir="ltr">2×2</bdi>، عرضها 1024 (256)</figcaption></figure>
+    <figure><img src="guides/footprint_3x1.png" alt="ثلاث بلاطات 3×1"><figcaption><bdi dir="ltr">3×1</bdi>، عرضها 1024 (256)</figcaption></figure>
+    <figure><img src="guides/character_150.png" alt="طول الشخصية فوق بلاطة"><figcaption>الشخصية: 600 (150 في اللعبة)، والخط عند 42% بيوضح حجم الراس</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="naming"><div class="wrap">
+  <h2>التسمية: النوع، ثم الاسم، ثم المساحة</h2>
+  <p class="lead">حروف إنجليزي صغيرة وشرطة سفلية. اللعبة هتقرا المساحة من آخر الاسم.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>النوع</th><th>الشكل</th><th>مثال</th></tr></thead>
+    <tbody>
+      <tr><td>قطعة ديكور</td><td><code>prop_&lt;name&gt;_&lt;WxD&gt;</code></td><td><code>prop_stall_clothes_2x1.png</code></td></tr>
+      <tr><td>نسخ من نفس القطعة</td><td><code>prop_&lt;name&gt;_&lt;WxD&gt;_&lt;v&gt;</code></td><td><code>prop_tree_round_1x1_b.png</code></td></tr>
+      <tr><td>شخصية</td><td><code>char_&lt;name&gt;_&lt;front|back&gt;</code></td><td><code>char_base_front.png</code></td></tr>
+      <tr><td>زي كامل</td><td><code>outfit_&lt;name&gt;_&lt;front|back&gt;</code></td><td><code>outfit_galabeya_front.png</code></td></tr>
+      <tr><td>إكسسوار</td><td><code>hat_&lt;name&gt;</code></td><td><code>hat_crown.png</code></td></tr>
+      <tr><td>أيقونة</td><td><code>icon_&lt;name&gt;</code></td><td><code>icon_coin.png</code></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="checks"><div class="wrap">
+  <h2>قبل ما تدخّل الصورة اللعبة</h2>
+  <ul class="checks">
+    <li>حطها على الصورة الإرشادية: حواف القاعدة ماشية مع خطوط البلاطة.</li>
+    <li>الضوء جاي من اليمين: الوش الشمال أغمق من اليمين.</li>
+    <li>مفيش ظل على الأرض، لأن اللعبة بترسم الظل بنفسها.</li>
+    <li>مفيش كلام ولا لوجو ولا علامة مائية ظاهرة.</li>
+    <li>أسفل نقطة في الصورة هي قاعدة القطعة، مش مسافة فاضية.</li>
+    <li>حجمها منطقي جنب الشخصية: الكرسي يوصل لوسطها، والباب أطول منها.</li>
+    <li>الألوان من الباليتة، ومفيش لون فسفوري غريب.</li>
+    <li>الأطراف نضيفة ومفيش هالة بيضا حوالين القطعة.</li>
+    <li>شخصيات نفس الزي: الوش والجسم والوقفة متطابقين في الأمام والخلف.</li>
+    <li>الاستخدام التجاري مسموح في شروط الأداة.</li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">ملف المواصفات ده ماشي مع نموذج «الميدان»: البلاطة <bdi dir="ltr">128×64</bdi>، والشخصية 150 بكسل، والقطعة بتترسم وقاعدتها عند الركن الأمامي للبلاطة.</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const DEFAULT_STYLE = `Game asset for a cozy 2D isometric social game.
+True 2:1 isometric projection (ground lines at 26.57 degrees), orthographic camera, no perspective distortion.
+Soft flat cartoon style: clean rounded shapes, 3-tone cel shading, no black outlines, no texture noise, no photorealism.
+Light from the upper right: top faces brightest, right faces medium, left faces darkest.
+Warm cheerful palette: coral #FF7A66, teal #2A9D8F, sunny yellow #FFC93C, warm wood #C98D5A, cream stone #EFE4CF, deep ink #2B2D42.
+One object only, centered, fully inside the frame, transparent background, no ground plane, no cast shadow, no text, no logo, no border.`;
+
+const ICON_STYLE = `Game UI icon for a cozy cartoon game. Soft flat style, 3-tone cel shading, no black outlines.
+Palette: coral #FF7A66, teal #2A9D8F, sunny yellow #FFC93C, deep ink #2B2D42.
+Straight-on view with a slight 3/4 tilt, bold silhouette that reads at 64 px, centered, transparent background, no text.`;
+
+const PALETTE = [['#FF7A66','مرجاني: اللون الأساسي'],['#2A9D8F','تركواز'],['#FFC93C','أصفر شمسي'],['#C98D5A','خشب'],['#EFE4CF','حجر كريمي'],['#2B2D42','حبر غامق'],['#7FB05A','نجيلة'],['#3D93A3','بحر']];
+
+const SIZES = [['1×1',128,'كرسي، شجرة، لمبة'],['2×1 / 1×2',192,'محل، بوابة، كنبة'],['2×2',256,'نافورة، مسرح صغير'],['3×1',256,'كاونتر طويل'],['شخصية',100,'العرض تقريباً 100، والطول 150']];
+
+const TEMPLATES = [
+  {id:'prop',name:'قطعة ديكور',note:'أثاث، أشجار، أي حاجة واقفة على الأرض.',tpl:`{STYLE}
+Subject: {SUBJECT}.
+Footprint: exactly {FOOTPRINT} isometric floor tile(s), the base sits flat on a 2:1 diamond.
+The front corner of the base touches the bottom center of the image.
+Scale: a standing character is about 1.2 tile widths tall.`},
+  {id:'char',name:'شخصية: أمام',note:'الشخصية باصة لتحت ناحية اليمين، واللعبة بتعكسها للشمال.',tpl:`{STYLE}
+Full-body chibi character: {SUBJECT}.
+Big head (about 42% of the height), short body, relaxed standing pose, arms down at the sides.
+Facing toward the lower right (three-quarter front view), seen from above at the isometric game angle.
+Feet at the bottom center of the image.`},
+  {id:'charback',name:'شخصية: خلف',note:'نفس الشخصية من ضهرها. ارفع صورة الأمام معاها.',tpl:`{STYLE}
+Use the attached character exactly: same body, proportions, colours and clothes.
+Show it from behind, facing away toward the upper right, back of the head visible, same pose and size.
+Character: {SUBJECT}.
+Feet at the bottom center of the image.`},
+  {id:'outfit',name:'زي جديد على نفس الجسم',note:'ارفع صورة الشخصية الأساسية، وغيّر اللبس بس.',tpl:`{STYLE}
+Use the attached base character exactly: same pose, body, face, hair, size and position in the frame.
+Change only the clothes to: {SUBJECT}.
+Keep everything else identical. Feet at the bottom center of the image.`},
+  {id:'icon',name:'أيقونة',note:'للعملات والمهام والمحل. مش Isometric.',tpl:`{ICON}
+Icon: {SUBJECT}.
+Square image, the object fills about 85% of it.`},
+  {id:'portrait',name:'صورة NPC للحوار',note:'بورتريه نص جسم يظهر في صندوق الكلام.',tpl:`{ICON}
+Bust portrait of a friendly game character for a dialogue box: {SUBJECT}.
+Head and shoulders, facing slightly left, warm smile, square image.`},
+];
+
+// The first batch: everything the prototype draws today.
+const ITEMS = [
+  {id:'prop_chair_cafe_1x1',kind:'prop',fp:'1x1',t:'كرسي الكافيه',s:'a small café chair, coral painted wood, simple rounded backrest'},
+  {id:'prop_table_cafe_1x1',kind:'prop',fp:'1x1',t:'ترابيزة الكافيه',s:'a small round café table with a cream top and a dark wood pedestal, one white coffee cup on top'},
+  {id:'prop_counter_cafe_3x1',kind:'prop',fp:'3x1',t:'كاونتر الكافيه',s:'a long café counter with a dark wood front, a cream stone top and three pastries under small glass domes'},
+  {id:'prop_coffee_machine_1x1',kind:'prop',fp:'1x1',t:'ماكينة القهوة',s:'a retro espresso machine in brushed steel with a small red light and a wisp of steam'},
+  {id:'prop_plant_pot_1x1',kind:'prop',fp:'1x1',t:'زرعة',s:'a leafy green plant in a coral clay pot'},
+  {id:'prop_bench_park_1x1',kind:'prop',fp:'1x1',t:'دكة الميدان',s:'a wooden park bench with a backrest, warm wood planks and dark metal legs'},
+  {id:'prop_lamp_street_1x1',kind:'prop',fp:'1x1',t:'عمود النور',s:'a slim dark street lamp, about two characters tall, with a warm glowing round bulb on top'},
+  {id:'prop_board_quests_1x1',kind:'prop',fp:'1x1',t:'لوحة المهام',s:'a wooden notice board on two posts with a coral frame and pinned paper notes'},
+  {id:'prop_stall_clothes_2x1',kind:'prop',fp:'2x1',t:'محل اللبس',s:'a small market clothes stall with a coral and white striped awning, a wooden counter and folded colourful t-shirts'},
+  {id:'prop_cabinet_arcade_1x1',kind:'prop',fp:'1x1',t:'ماكينة ألعاب',s:'an arcade cabinet with a dark purple body, a glowing colourful screen and a coral top'},
+  {id:'prop_gate_arcade_1x2',kind:'prop',fp:'1x2',t:'بوابة الألعاب',s:'an arched gate with two dark purple pillars and a coral top beam, a glowing portal of coral, yellow and teal light between the pillars'},
+  {id:'prop_fountain_plaza_2x2',kind:'prop',fp:'2x2',t:'النافورة',s:'a round cream stone fountain with a central pillar, a small upper bowl and sparkling turquoise water'},
+  {id:'prop_tree_round_1x1_a',kind:'prop',fp:'1x1',t:'شجرة (نسخة أ)',s:'a round leafy cartoon tree with a short brown trunk and a lush green canopy of soft rounded clusters'},
+  {id:'prop_tree_round_1x1_b',kind:'prop',fp:'1x1',t:'شجرة (نسخة ب)',s:'a taller cartoon tree with an oval canopy in a slightly yellow-green tone and a short brown trunk'},
+  {id:'prop_flowers_bed_1x1',kind:'prop',fp:'1x1',t:'ورد',s:'a low cluster of small flowers in pink, yellow and blue with a few green leaves'},
+  {id:'prop_fanous_ramadan_1x1',kind:'prop',fp:'1x1',t:'فانوس رمضان (موسمي)',s:'a traditional Egyptian Ramadan fanous lantern on a short stand, coloured glass panels glowing warmly'},
+  {id:'char_base_front',kind:'char',t:'الشخصية الأساسية: أمام',s:'a friendly young person with light brown skin, short dark brown hair, a coral t-shirt, blue jeans and dark sneakers'},
+  {id:'char_base_back',kind:'charback',t:'الشخصية الأساسية: خلف',s:'a friendly young person with light brown skin, short dark brown hair, a coral t-shirt, blue jeans and dark sneakers'},
+  {id:'outfit_teal_front',kind:'outfit',t:'زي: تيشيرت تركواز',s:'a teal t-shirt with the same jeans and sneakers'},
+  {id:'outfit_sun_front',kind:'outfit',t:'زي: تيشيرت أصفر',s:'a sunny yellow t-shirt with the same jeans and sneakers'},
+  {id:'outfit_hoodie_front',kind:'outfit',t:'زي: هودي',s:'a cozy cream hoodie with a coral drawstring, dark joggers and white sneakers'},
+  {id:'outfit_galabeya_front',kind:'outfit',t:'زي العيد: جلابية',s:'a festive white galabeya with coral embroidery around the collar and sleeves, and brown sandals'},
+  {id:'hat_cap',kind:'icon',t:'كاب',s:'a teal baseball cap'},
+  {id:'hat_crown',kind:'icon',t:'تاج',s:'a small golden crown with one red gem'},
+  {id:'hat_flower',kind:'icon',t:'وردة للشعر',s:'a pink flower hair clip with a yellow center'},
+  {id:'hat_phones',kind:'icon',t:'سماعات',s:'over-ear headphones with a dark band and coral ear cups'},
+  {id:'icon_coin',kind:'icon',t:'العملة',s:'a gold coin with a simple raised star'},
+  {id:'icon_gem',kind:'icon',t:'الجوهرة',s:'a faceted turquoise gem with a small sparkle'},
+  {id:'icon_quest',kind:'icon',t:'المهام',s:'a rolled paper scroll tied with a coral ribbon'},
+  {id:'icon_shop',kind:'icon',t:'المحل',s:'a small coral shopping bag with rope handles'},
+];
+const KINDS = [['all','الكل'],['prop','ديكور'],['char','شخصيات'],['outfit','أزياء'],['icon','أيقونات']];
+const KIND_NAME = {prop:'ديكور',char:'شخصية',charback:'شخصية',outfit:'زي',icon:'أيقونة'};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = {style: DEFAULT_STYLE, done: [], filter: 'all'};
+
+function load(data) {
+  let saved = data && data.done ? data : null;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem('artspec') || 'null'); } catch (e) { saved = null; } }
+  if (saved) state = {...state, ...saved};
+}
+function save() { try { localStorage.setItem('artspec', JSON.stringify(state)); } catch (e) {} }
+
+function fill(tpl, subject, fp) {
+  return tpl.replace('{STYLE}', state.style.trim()).replace('{ICON}', ICON_STYLE)
+    .replace('{SUBJECT}', subject).replace('{FOOTPRINT}', fp ? fp.replace('x', ' by ') : '1 by 1');
+}
+const promptFor = it => {
+  const tpl = TEMPLATES.find(t => t.id === it.kind).tpl;
+  return fill(tpl, it.s, it.fp);
+};
+
+let tt;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('اتنسخ'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); toast('اتنسخ'); } catch (e2) { toast('النسخ مش متاح، حدد النص وانسخه'); }
+    ta.remove();
+  }
+}
+
+function renderSizes() {
+  $('size-rows').innerHTML = SIZES.map(([n, w, ex]) => `<div class="size"><b dir="ltr">${n}</b><div class="track"><i style="width:${w / 256 * 100}%"></i></div><small><bdi dir="ltr">${w} px</bdi> · ${ex}</small></div>`).join('');
+  $('palette').innerHTML = PALETTE.map(([c, n]) => `<li><i style="background:${c}"></i><span>${n}</span> <code>${c}</code></li>`).join('');
+}
+function renderTemplates() {
+  $('tpl-cards').innerHTML = TEMPLATES.map(t => `<div class="card"><h3>${esc(t.name)}</h3><p>${esc(t.note)}</p><pre>${esc(t.tpl)}</pre><div class="row"><button data-tpl="${t.id}">انسخ القالب</button></div></div>`).join('');
+}
+function renderBatch() {
+  $('filters').innerHTML = KINDS.map(([k, n]) => `<button data-filter="${k}" aria-pressed="${state.filter === k}">${n}</button>`).join('');
+  const shown = ITEMS.filter(it => state.filter === 'all' || it.kind === state.filter || (state.filter === 'char' && it.kind === 'charback'));
+  $('items').innerHTML = shown.map(it => {
+    const done = state.done.includes(it.id);
+    return `<li class="item ${done ? 'done' : ''}">
+      <input type="checkbox" id="c-${it.id}" data-done="${it.id}" ${done ? 'checked' : ''} aria-label="خلصت ${esc(it.t)}">
+      <div><h3>${esc(it.t)}</h3><div class="meta"><span class="tag">${KIND_NAME[it.kind]}</span>${it.fp ? `<span class="tag" dir="ltr">${it.fp.replace('x', '×')}</span>` : ''}<code>${it.id}.png</code></div></div>
+      <button data-item="${it.id}">انسخ الـ Prompt</button>
+      <details><summary>اعرض الـ Prompt</summary><pre>${esc(promptFor(it))}</pre></details>
+    </li>`;
+  }).join('');
+  const n = state.done.filter(id => ITEMS.some(i => i.id === id)).length;
+  $('prog-text').textContent = `${n} من ${ITEMS.length} خلصوا`;
+  $('prog-bar').style.width = (n / ITEMS.length * 100) + '%';
+}
+
+function drawHero() {
+  const svg = $('hero-svg');
+  const T = 60, H = 30; // half sizes of a tile in the drawing
+  const P = (ox, oy, x, y) => [ox + (x - y) * T, oy + (x + y) * H];
+  const dia = (ox, oy, w, d, fill) => {
+    let s = '';
+    for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) {
+      const pts = [P(ox, oy, i, j), P(ox, oy, i + 1, j), P(ox, oy, i + 1, j + 1), P(ox, oy, i, j + 1)];
+      s += `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${fill}" stroke="rgba(255,255,255,.55)" stroke-width="2"/>`;
+    }
+    const o = [P(ox, oy, 0, 0), P(ox, oy, w, 0), P(ox, oy, w, d), P(ox, oy, 0, d)];
+    return s + `<polygon points="${o.map(p => p.join(',')).join(' ')}" fill="none" stroke="#ff7a66" stroke-width="4"/>`;
+  };
+  const label = (x, y, t) => `<text direction="ltr" x="${x}" y="${y}" fill="#fff" font-size="17" font-weight="700" text-anchor="middle" font-family="Baloo Bhaijaan 2, system-ui">${t}</text>`;
+  let s = '';
+  s += dia(110, 200, 1, 1, '#8fc46a') + label(110, 292, '1×1 · 128');
+  s += dia(300, 170, 2, 1, '#e2c48f') + label(270, 292, '2×1 · 192');
+  s += dia(500, 140, 2, 2, '#efe4cf') + label(500, 292, '2×2 · 256');
+  // A character on the 1×1 tile, 150 px tall at this drawing's scale (tile 120 wide → 150 × 120/128).
+  const cx = 110, fy = 230, h = 140;
+  s += `<ellipse cx="${cx}" cy="${fy}" rx="24" ry="9" fill="rgba(0,0,0,.25)"/>
+    <rect x="${cx - 11}" y="${fy - 26}" width="10" height="24" rx="5" fill="#3d5a80"/><rect x="${cx + 1}" y="${fy - 26}" width="10" height="24" rx="5" fill="#3d5a80"/>
+    <rect x="${cx - 18}" y="${fy - 60}" width="36" height="38" rx="11" fill="#ff7a66"/>
+    <circle cx="${cx}" cy="${fy - 82}" r="23" fill="#f2c7a5"/>
+    <path d="M${cx - 24} ${fy - 84} a24 24 0 0 1 48 0 q-12 -6 -24 -2 q-12 -4 -24 2z" fill="#5a3825"/>
+    <circle cx="${cx + 2}" cy="${fy - 80}" r="3" fill="#2b2d42"/><circle cx="${cx + 15}" cy="${fy - 80}" r="3" fill="#2b2d42"/>
+    <line x1="${cx - 50}" y1="${fy}" x2="${cx - 50}" y2="${fy - h}" stroke="#ffc93c" stroke-width="3"/>
+    <line x1="${cx - 58}" y1="${fy}" x2="${cx - 42}" y2="${fy}" stroke="#ffc93c" stroke-width="3"/>
+    <line x1="${cx - 58}" y1="${fy - h}" x2="${cx - 42}" y2="${fy - h}" stroke="#ffc93c" stroke-width="3"/>`;
+  s += label(cx - 50, fy - h - 12, '150');
+  // Light from the upper right.
+  s += `<circle cx="590" cy="44" r="22" fill="#ffc93c"/>
+    <line x1="560" y1="66" x2="500" y2="110" stroke="#ffc93c" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>`;
+  s += label(530, 40, 'الضوء').replace('direction="ltr"', '');
+  // Anchor point.
+  const a = P(110, 200, 1, 1);
+  s += `<circle cx="${a[0]}" cy="${a[1]}" r="7" fill="#ffc93c" stroke="#2b2d42" stroke-width="2"/>`;
+  s += `<text direction="ltr" x="${a[0] + 14}" y="${a[1] + 5}" fill="#fff" font-size="15" text-anchor="start" font-family="Baloo Bhaijaan 2, system-ui">أسفل الصورة هنا</text>`;
+  svg.innerHTML = s;
+}
+
+function render() { renderBatch(); save(); }
+
+function start(data) {
+  load(data);
+  $('style-text').value = state.style;
+  renderSizes(); renderTemplates(); renderBatch(); drawHero();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.copyEl) copy($(b.dataset.copyEl).value);
+  if (b.dataset.tpl) copy(fill(TEMPLATES.find(t => t.id === b.dataset.tpl).tpl, '{SUBJECT}', null).replace('1 by 1', '{FOOTPRINT}'));
+  if (b.dataset.item) copy(promptFor(ITEMS.find(i => i.id === b.dataset.item)));
+  if (b.dataset.filter) { state.filter = b.dataset.filter; render(); }
+  if (b.id === 'style-reset') { state.style = DEFAULT_STYLE; $('style-text').value = DEFAULT_STYLE; render(); toast('رجع البلوك الأصلي'); }
+});
+document.addEventListener('change', e => {
+  const id = e.target.dataset.done;
+  if (!id) return;
+  state.done = e.target.checked ? [...new Set([...state.done, id])] : state.done.filter(x => x !== id);
+  render();
+});
+$('style-text').addEventListener('input', e => { state.style = e.target.value; render(); });
+
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

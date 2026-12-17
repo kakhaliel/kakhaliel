@@ -71,11 +71,11 @@
 
 <section class="sheet" id="p-art" hidden>
   <div class="head"><h2>جرّب صورك</h2><button data-close aria-label="قفل">×</button></div>
-  <p class="note">ارفع PNG بخلفية شفافة (من Nano Banana مثلاً) وشوفه جوه اللعبة. البلاطة مقاسها 128×64، والصورة بتترسم وقاعدتها في نص البلاطة.</p>
+  <p class="note">ارفع PNG بخلفية شفافة (من Nano Banana مثلاً) وشوفه جوه اللعبة. البلاطة مقاسها <bdi dir="ltr">128×64</bdi>، وأسفل الصورة بيقف على الركن الأمامي للبلاطة.</p>
   <label class="file">قطعة أثاث أو ديكور
     <input type="file" id="f-item" accept="image/png,image/webp">
   </label>
-  <label class="range">حجم القطعة (بالبلاطات)
+  <label class="range">حجم القطعة: (العرض + العمق) ÷ 2
     <input type="range" id="f-scale" min="0.5" max="2.5" step="0.1" value="1">
   </label>
   <label class="file">صورة الشخصية (واقفة، وشها ناحية اليمين)

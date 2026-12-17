@@ -268,7 +268,8 @@ const ART = (() => {
     img(ctx, o) {
       const [sx, sy] = P(o.x + 0.5, o.y + 0.5);
       const w = ISO.TW * o.scale, h = w * o.image.naturalHeight / o.image.naturalWidth;
-      ctx.drawImage(o.image, sx - w / 2, sy - h + w * 0.18, w, h);
+      // The bottom of the image is the front corner of the footprint: a quarter of its width below the centre.
+      ctx.drawImage(o.image, sx - w / 2, sy - h + w * 0.25, w, h);
     },
   };
 
