@@ -27,6 +27,7 @@ export class WorldScene extends Phaser.Scene {
     this.camTarget = { x: this.player.x, y: this.player.y - 60 };
     cam.startFollow(this.camTarget, true, 0.12, 0.12);
     this.fitZoom();
+    this.addLighting();
     this.scale.on('resize', this.fitZoom, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.fitZoom, this));
 
@@ -49,37 +50,65 @@ export class WorldScene extends Phaser.Scene {
   }
 
   drawGround() {
-    const g = this.add.graphics().setDepth(-10);
-    const { n, tw, th } = MAP;
-    const rng = new Phaser.Math.RandomDataGenerator(['iram']);
-    const mix = (c1, c2, t) => Phaser.Display.Color.GetColor(
-      ...[16, 8, 0].map((s) => Math.round(((c1 >> s) & 255) * (1 - t) + ((c2 >> s) & 255) * t)));
-    this.road = (a, b) => Math.abs(a - b) < 1.6 || Math.abs(a + b - n) < 1.2;
-    for (let a = 0; a < n; a++) {
-      for (let b = 0; b < n; b++) {
-        const c = isoToWorld(a + 0.5, b + 0.5);
-        const onRoad = this.road(a + 0.5, b + 0.5);
-        // tiles are drawn a little larger than the grid so no seams show
-        const pts = [
-          { x: c.x, y: c.y - th / 2 - 1 }, { x: c.x + tw / 2 + 2, y: c.y },
-          { x: c.x, y: c.y + th / 2 + 1 }, { x: c.x - tw / 2 - 2, y: c.y },
-        ];
-        // soft dunes: slow waves blend between dark and light sand, with a little grain
-        const wave = (Math.sin(a * 0.33) + Math.sin(b * 0.27 + 1.3) + Math.sin((a - b) * 0.21 + 0.4)) / 3;
-        const t = Phaser.Math.Clamp(0.5 + wave * 0.45 + rng.realInRange(-0.05, 0.05), 0, 1);
-        const base = onRoad ? mix(0xb08a62, 0xc6a37a, rng.frac()) : mix(COLORS.sandDark, COLORS.sandLight, t);
-        g.fillStyle(base, 1).fillPoints(pts, true);
-        if (onRoad) {
-          g.lineStyle(2, COLORS.stoneEdge, 0.35).strokePoints(pts, true);
-          g.fillStyle(0xffffff, 0.05).fillEllipse(c.x - 12, c.y - 6, 40, 14);
-        } else if (rng.frac() < 0.3) {
-          g.fillStyle(0x9a6a38, 0.3).fillEllipse(c.x + rng.between(-30, 30), c.y + rng.between(-10, 10), rng.between(4, 9), rng.between(2, 5));
-        }
-      }
-    }
-    // darker edge so the map has a border
+    const { n } = MAP;
+    this.road = (a, b) => Math.abs(a - b) < 1.5 || Math.abs(a + b - n) < 1.5;
     const top = isoToWorld(0, 0), right = isoToWorld(n, 0), bottom = isoToWorld(n, n), left = isoToWorld(0, n);
-    g.lineStyle(26, 0x6b4325, 0.9).strokePoints([top, right, bottom, left], true);
+    const cx = top.x, cy = left.y, W = right.x - left.x, H = bottom.y - top.y;
+
+    // painted sand: a top-down texture squashed 2:1 for the isometric view,
+    // and it runs past the map edge so the edge reads as dunes, not a void
+    const pad = 900;
+    const sand = this.add.tileSprite(cx, cy, W + pad * 2, H + pad * 2, 'ground-sand').setDepth(-20);
+    sand.setTileScale(0.68, 0.34);
+    // big soft light and dark patches so the repeat does not show
+    this.add.tileSprite(cx, cy, W + pad * 2, H + pad * 2, 'ground-patches').setDepth(-19).setTileScale(6, 3);
+
+    // the caravan roads, with soft ragged edges baked into the strips
+    const map = this.make.graphics({ add: false }).fillStyle(0xffffff).fillPoints([top, right, bottom, left], true);
+    const inside = map.createGeometryMask();
+    this.add.tileSprite(cx, cy, this.textures.get('ground-road-v').source[0].width, H, 'ground-road-v').setDepth(-18).setMask(inside);
+    this.add.tileSprite(cx, cy, W, this.textures.get('ground-road-h').source[0].height, 'ground-road-h').setDepth(-18).setMask(inside);
+
+    // outside the map: the sand darkens into the dunes, with a soft fade inward
+    const edge = this.add.graphics().setDepth(-15);
+    const out = [top, right, bottom, left].map((p) => ({ x: cx + (p.x - cx) * 3, y: cy + (p.y - cy) * 3 }));
+    const ring = [top, right, bottom, left];
+    edge.fillStyle(0x2a170a, 0.62);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      edge.fillPoints([ring[i], ring[j], out[j], out[i]], true);
+    }
+    for (let k = 0; k < 6; k++) edge.lineStyle(20 + k * 26, 0x2a170a, 0.07).strokePoints(ring, true);
+
+    this.scatterDetails();
+  }
+
+  // small painted details on the sand: pebbles, grass, bones, pottery
+  scatterDetails() {
+    const rng = new Phaser.Math.RandomDataGenerator(['details']);
+    // frames of ground-details: which lie flat, and which stand up and sort with characters
+    const flat = [0, 1, 2, 5, 6, 7, 8, 10, 11, 12, 14, 15, 6, 7, 15, 0, 1, 14];
+    const upright = [3, 4, 9, 13];
+    const center = isoToWorld(MAP.n / 2, MAP.n / 2);
+    for (let i = 0; i < 120; i++) {
+      const a = rng.realInRange(1.2, MAP.n - 1.2), b = rng.realInRange(1.2, MAP.n - 1.2);
+      if (this.road(a, b)) continue;
+      const p = isoToWorld(a, b);
+      const standing = rng.frac() < 0.14;
+      if (standing && groundDist(p.x, p.y, center.x, center.y) < 260) continue;
+      const frame = standing ? rng.pick(upright) : rng.pick(flat);
+      // standing pieces stay small next to the knight; flat ones a bit larger
+      const img = this.add.image(p.x, p.y, 'ground-details', frame)
+        .setScale(standing ? rng.realInRange(0.42, 0.55) : rng.realInRange(0.5, 0.78)).setFlipX(rng.frac() < 0.5);
+      if (standing) img.setOrigin(0.5, 0.62).setDepth(p.y);
+      else img.setDepth(-14).setAlpha(0.95);
+    }
+  }
+
+  // warm late-afternoon light: darker corners (WebGL only)
+  addLighting() {
+    const cam = this.cameras.main;
+    if (cam.postFX) cam.postFX.addVignette(0.5, 0.5, 0.92, 0.32);
   }
 
   placeProps() {
