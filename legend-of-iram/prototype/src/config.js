@@ -20,6 +20,8 @@ export const COLORS = {
   amber: 0xffb648,
   ink: 0x1b1410,
   cream: 0xf6e3bd,
+  bronze: 0xb8873f, // the aged metal of the HUD frames
+  gold: 0xe9c46a,
 };
 
 export const PLAYER = {

@@ -83,6 +83,7 @@ export const FX = {
   slam: { w: 430, h: 352, n: 4, fps: 7, add: false, origin: [0.5, 0.56] },
   shield: { w: 268, h: 201, n: 4, fps: 12, add: true, origin: [0.5, 0.82] },
   dash: { w: 252, h: 103, n: 6, fps: 22, add: false, origin: [0.04, 0.7] },
+  levelup: { w: 173, h: 348, n: 6, fps: 9, add: true, origin: [0.5, 0.81], seq: [0, 1, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5] },
 };
 
 export function loadFx(scene) {
@@ -95,7 +96,10 @@ function fxAnim(scene, k) {
   const key = 'fx-' + k;
   if (!scene.anims.exists(key)) {
     const f = FX[k];
-    scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(key, { start: 0, end: f.n - 1 }), frameRate: f.fps, repeat: 0 });
+    // seq repeats frames so a beat can linger (the level-up pillar at full height)
+    const frames = f.seq ? scene.anims.generateFrameNumbers(key, { frames: f.seq })
+      : scene.anims.generateFrameNumbers(key, { start: 0, end: f.n - 1 });
+    scene.anims.create({ key, frames, frameRate: f.fps, repeat: 0 });
   }
   return key;
 }

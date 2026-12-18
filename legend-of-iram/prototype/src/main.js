@@ -15,7 +15,7 @@ class BootScene extends Phaser.Scene {
       bar.clear().fillStyle(0x3a2a10).fillRect(W * 0.25, H / 2, W * 0.5, 8)
         .fillStyle(COLORS.amber).fillRect(W * 0.25, H / 2, W * 0.5 * v, 8);
     });
-    for (const k of ['knight', 'palm', 'rocks-a', 'rocks-b', 'portrait', 'keyart']) {
+    for (const k of ['knight', 'palm', 'rocks-a', 'rocks-b', 'portrait', 'keyart', 'ui-ring', 'ui-ring-big', 'ui-portrait', 'ui-bars', 'ui-map']) {
       this.load.image(k, 'assets/' + k + '.webp');
     }
     // painted ground
@@ -57,13 +57,23 @@ class TitleScene extends Phaser.Scene {
     this.btn = this.add.container(0, 0);
     const bg = this.add.graphics();
     bg.fillStyle(0x1b1410, 0.85).fillRoundedRect(-120, -30, 240, 60, 30)
-      .lineStyle(3, COLORS.amber, 1).strokeRoundedRect(-120, -30, 240, 60, 30);
+      .lineStyle(3, COLORS.bronze, 1).strokeRoundedRect(-120, -30, 240, 60, 30);
     const label = this.add.text(0, -2, 'ابدأ اللعب', style(26, '#ffd38a')).setOrigin(0.5);
     const hit = this.add.rectangle(0, 0, 240, 60, 0xffffff, 0.001).setInteractive({ useHandCursor: true });
     this.btn.add([bg, label, hit]);
     this.tweens.add({ targets: this.btn, scale: 1.05, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     hit.on('pointerup', () => this.start());
-    this.input.keyboard.once('keydown-ENTER', () => this.start());
+
+    // the hero's name: an HTML field over the canvas, so phones open their own keyboard
+    const box = document.createElement('input');
+    box.id = 'hero-name'; box.maxLength = 14; box.placeholder = 'اكتب اسم بطلك'; box.autocomplete = 'off';
+    box.dir = 'auto'; box.enterKeyHint = 'go';
+    try { box.value = localStorage.getItem('iram-name') || ''; } catch (e) { /* storage may be off */ }
+    box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.start(); } });
+    document.body.appendChild(box);
+    this.box = box;
+    this.events.once('shutdown', () => box.remove());
+    this.input.keyboard.on('keydown-ENTER', () => this.start());
 
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -84,9 +94,22 @@ class TitleScene extends Phaser.Scene {
     this.btn.setPosition(W / 2, H - 80 * k - 20).setScale(Math.max(k, 0.8));
     this.sub.setPosition(W / 2, H - 150 * k - 20).setScale(k);
     this.title.setPosition(W / 2, H - 200 * k - 20).setScale(k);
+    // the name field sits between the subtitle and the start button
+    const kb = Math.max(k, 0.8), btnY = H - 80 * k - 20, boxY = btnY - 30 * kb - 14 - 23 * kb;
+    this.sub.setY(boxY - 23 * kb - 22 * k); this.title.setY(boxY - 23 * kb - 72 * k);
+    const r = this.sys.game.canvas.getBoundingClientRect(), z = r.width / W;
+    if (this.box) Object.assign(this.box.style, { left: r.left + (W / 2) * z + 'px', top: r.top + boxY * z + 'px', transform: 'translate(-50%,-50%) scale(' + kb + ')' });
   }
 
   start() {
+    const name = (this.box.value || '').replace(/[<>]/g, '').trim();
+    if (!name) {
+      this.box.classList.remove('bad'); void this.box.offsetWidth; this.box.classList.add('bad');
+      this.box.focus();
+      return;
+    }
+    try { localStorage.setItem('iram-name', name); } catch (e) { /* storage may be off */ }
+    this.box.blur();
     try {
       if (this.sys.game.device.input.touch && !this.scale.isFullscreen) this.scale.startFullscreen();
       screen.orientation?.lock?.('landscape').catch(() => {});
@@ -95,7 +118,7 @@ class TitleScene extends Phaser.Scene {
     if (!save.level) {
       try { save = JSON.parse(localStorage.getItem('iram-proto-save') || '{}'); } catch (e) { save = {}; }
     }
-    this.scene.start('world', { save });
+    this.scene.start('world', { save: { ...save, name } });
   }
 }
 

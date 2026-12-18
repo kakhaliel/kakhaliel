@@ -16,6 +16,13 @@ html,body{margin:0;height:100%;background:#1b1410;overflow:hidden;touch-action:n
 #game{position:fixed;inset:0}
 #loading{position:fixed;inset:0;display:grid;place-items:center;color:#f3d9a4;font:700 18px Cairo,system-ui,sans-serif}
 canvas{display:block}
+#hero-name{position:fixed;z-index:5;transform:translate(-50%,-50%);width:260px;max-width:70vw;height:46px;padding:0 16px;border-radius:23px;
+ border:2px solid #b8873f;background:rgba(27,20,16,.86);color:#ffe7b8;font:800 19px Cairo,system-ui,sans-serif;text-align:center;outline:none;
+ box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 12px rgba(0,0,0,.6);user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#hero-name::placeholder{color:#b99a6c}
+#hero-name:focus{border-color:#f0c060}
+#hero-name.bad{animation:shake .35s;border-color:#e06a4a}
+@keyframes shake{25%{margin-left:-8px}50%{margin-left:8px}75%{margin-left:-5px}}
 </style>
 </head>
 <body>

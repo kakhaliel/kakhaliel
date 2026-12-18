@@ -1,5 +1,5 @@
 // The knight the player controls.
-import { PLAYER, COLORS, xpNeed, clampToMap, groundDist, rand } from './config.js';
+import { FONT, PLAYER, COLORS, xpNeed, clampToMap, groundDist, rand } from './config.js';
 import { floatText, ring, sparks, playFx, hitStop } from './fx.js';
 
 const SCALE = 0.48;
@@ -50,6 +50,7 @@ export class Player {
     this.scene = scene;
     this.x = x; this.y = y;
     this.home = { x, y };
+    this.name = save.name || 'فارس';
     this.level = save.level || 1;
     this.xp = save.xp || 0;
     this.maxHp = PLAYER.baseHp + (this.level - 1) * PLAYER.hpPerLevel;
@@ -66,6 +67,11 @@ export class Player {
     this.swing = 0;
 
     this.shadow = scene.add.image(x, y, 'soft-shadow').setDisplaySize(92, 32);
+    // the hero's name floats over the head, as in the old online RPGs
+    this.nameTag = scene.add.text(x, y, this.name, {
+      fontFamily: FONT, fontSize: 16, fontStyle: '800', color: '#fff0c8',
+      stroke: '#1b1008', strokeThickness: 4, rtl: true,
+    }).setOrigin(0.5, 1);
     ROWS.forEach((d, r) => {
       if (!scene.anims.exists('walk-' + d)) {
         scene.anims.create({ key: 'walk-' + d, frames: scene.anims.generateFrameNumbers('knight-walk', { start: r * 8, end: r * 8 + 7 }), frameRate: 11, repeat: -1 });
@@ -89,7 +95,7 @@ export class Player {
     this.attacking = false;
     this.dir = 1; // index into DIR8; starts facing down-right
     this.sprite = scene.add.sprite(x, y, 'knight-walk', this.idleFrame()).setOrigin(0.5, 0.93).setScale(SCALE);
-    this.ring = scene.add.ellipse(x, y, 92, 34).setStrokeStyle(3, COLORS.teal, 0.55);
+    this.ring = scene.add.ellipse(x, y, 92, 34).setStrokeStyle(2.5, COLORS.gold, 0.5);
   }
 
   get alive() { return !this.dead; }
@@ -193,6 +199,7 @@ export class Player {
     s.setDepth(this.y);
     if (this.shieldFx) this.shieldFx.setPosition(this.x, this.y).setDepth(this.y + 2);
     this.shadow.setPosition(this.x, this.y - 2).setDepth(this.y - 3);
+    this.nameTag.setPosition(this.x, this.y - 158).setDepth(this.y + 4).setAlpha(this.dead ? 0.4 : 1);
     this.ring.setPosition(this.x, this.y - 2).setDepth(this.y - 2);
   }
 
@@ -422,14 +429,25 @@ export class Player {
       this.maxHp += PLAYER.hpPerLevel;
       this.hp = this.maxHp;
       this.potions = PLAYER.potions;
-      ring(this.scene, this.x, this.y, 170, COLORS.xp, this.y - 1);
-      sparks(this.scene, this.x, this.y - 70, COLORS.xp, 26);
-      floatText(this.scene, this.x, this.y - 190, 'المستوى ' + this.level + '!', { color: '#ffd76a', size: 34, rtl: true, pop: true, duration: 1600, rise: 80 });
+      this.levelUpFx();
       this.scene.events.emit('level-up', this.level);
     }
   }
 
+  // A pillar of gold light rises from a ring of runes under the hero's feet.
+  levelUpFx() {
+    const sc = this.scene, x = this.x, y = this.y;
+    const pillar = playFx(sc, 'levelup', x, y, { scale: 1.15, depth: y + 3, alpha: 0.85 });
+    pillar.on('animationupdate', () => pillar.setPosition(this.x, this.y).setDepth(this.y + 3));
+    // a softer copy behind the hero, so the light wraps round him instead of only covering him
+    const back = playFx(sc, 'levelup', x, y, { scale: 1.5, depth: y - 1, alpha: 0.4 });
+    back.on('animationupdate', () => back.setPosition(this.x, this.y).setDepth(this.y - 1));
+    sc.time.delayedCall(300, () => sparks(sc, this.x, this.y - 90, COLORS.gold, 30));
+    this.sprite.setTint(0xfff1c0);
+    sc.time.delayedCall(700, () => this.sprite.clearTint());
+  }
+
   save() {
-    return { level: this.level, xp: this.xp, hp: this.hp, potions: this.potions };
+    return { name: this.name, level: this.level, xp: this.xp, hp: this.hp, potions: this.potions };
   }
 }
