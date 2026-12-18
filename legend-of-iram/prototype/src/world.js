@@ -116,7 +116,7 @@ export class WorldScene extends Phaser.Scene {
     const rng = new Phaser.Math.RandomDataGenerator(['palms']);
     const center = isoToWorld(MAP.n / 2, MAP.n / 2);
     // where each picture touches the ground (the art has empty space below it)
-    const FOOT = { rocks: 0.83, palm: 0.935 };
+    const FOOT = { 'rocks-a': 0.7, 'rocks-b': 0.7, palm: 0.935 };
     const place = (key, count, scale, radius, shadow) => {
       let made = 0, tries = 0;
       while (made < count && tries++ < 400) {
@@ -125,15 +125,16 @@ export class WorldScene extends Phaser.Scene {
         const p = isoToWorld(a, b);
         if (groundDist(p.x, p.y, center.x, center.y) < 320) continue;
         if (this.solids.some((s) => groundDist(s.x, s.y, p.x, p.y) < s.r + radius + 60)) continue;
-        const img = this.add.image(p.x, p.y, key).setOrigin(0.5, FOOT[key]).setScale(scale).setDepth(p.y);
-        if (key === 'rocks') img.setTint(0xf4e2c8); // pull the red toward the sand palette
+        const k = Array.isArray(key) ? rng.pick(key) : key;
+        const img = this.add.image(p.x, p.y, k).setOrigin(0.5, FOOT[k]).setScale(scale).setDepth(p.y);
         if (rng.frac() < 0.5) img.setFlipX(true);
-        this.groundShadow(p.x + shadow.dx, p.y + shadow.dy, shadow.w, shadow.h, p.y - 3);
+        // the rock art has its own sand drifts at the base, so it needs no extra shadow
+        if (shadow) this.groundShadow(p.x + shadow.dx, p.y + shadow.dy, shadow.w, shadow.h, p.y - 3);
         this.solids.push({ x: p.x, y: p.y, r: radius });
         made++;
       }
     };
-    place('rocks', 9, 0.62, 62, { dx: 6, dy: -12, w: 210, h: 66 });
+    place(['rocks-a', 'rocks-b'], 9, 0.5, 62, null);
     place('palm', 16, 0.62, 18, { dx: 4, dy: -2, w: 70, h: 24 });
   }
 

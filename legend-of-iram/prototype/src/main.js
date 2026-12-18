@@ -13,7 +13,7 @@ class BootScene extends Phaser.Scene {
       bar.clear().fillStyle(0x3a2a10).fillRect(W * 0.25, H / 2, W * 0.5, 8)
         .fillStyle(COLORS.amber).fillRect(W * 0.25, H / 2, W * 0.5 * v, 8);
     });
-    for (const k of ['knight', 'scorpion', 'palm', 'rocks', 'portrait', 'keyart']) {
+    for (const k of ['knight', 'scorpion', 'palm', 'rocks-a', 'rocks-b', 'portrait', 'keyart']) {
       this.load.image(k, 'assets/' + k + '.webp');
     }
     // painted ground
