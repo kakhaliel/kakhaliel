@@ -166,7 +166,7 @@ export class Scorpion {
     }
   }
 
-  hurt({ amount, crit }, player) {
+  hurt({ amount, crit }, player, knock = null) {
     if (!this.alive) return;
     this.hp -= amount;
     if (this.state === 'wander' || this.state === 'return') this.state = 'chase';
@@ -176,10 +176,17 @@ export class Scorpion {
     sparks(this.scene, this.x, this.y - 40, crit ? COLORS.amber : 0xffffff, crit ? 14 : 7, this.y + 2);
     this.sprite.setTintFill(0xffffff);
     this.scene.time.delayedCall(70, () => this.alive && this.sprite.clearTint());
-    // knock back a little
-    const dir = Math.sign(this.x - player.x) || 1;
-    const p = this.scene.resolveCollision(this.x + dir * 10, this.y, 34);
-    this.x = p.x; this.y = p.y;
+    // pushed away from the blow, over a few frames
+    const k = knock || { x: (Math.sign(this.x - player.x) || 1) * 10, y: 0 };
+    const o = { t: 0 }, sx = this.x, sy = this.y;
+    this.scene.tweens.add({ targets: o, t: 1, duration: 140, ease: 'Quad.easeOut', onUpdate: () => {
+      const p = this.scene.resolveCollision(sx + k.x * o.t, sy + k.y * o.t, 34);
+      this.x = p.x; this.y = p.y;
+      if (this.alive) { this.draw(false); return; }
+      // dead: slide the body without touching its death animation
+      this.sprite.setPosition(this.x, this.y).setDepth(this.y);
+      this.shadow.setPosition(this.x, this.y - 4);
+    } });
     if (this.hp <= 0) this.die(player);
   }
 

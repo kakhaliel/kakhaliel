@@ -4,6 +4,8 @@ import { FONT, COLORS, PLAYER, xpNeed } from './config.js';
 const SKILLS = [
   { id: 'spin', cd: PLAYER.spinCd, icon: 'spin' },
   { id: 'dash', cd: PLAYER.dashCd, icon: 'dash' },
+  { id: 'slam', cd: PLAYER.slamCd, icon: 'slam' },
+  { id: 'shield', cd: PLAYER.shieldCd, icon: 'shield' },
   { id: 'potion', cd: PLAYER.potionCd, icon: 'potion' },
 ];
 
@@ -31,7 +33,7 @@ export class HudScene extends Phaser.Scene {
 
     // Minimap
     this.gMap = this.add.graphics();
-    this.zoneText = this.text(0, 0, 'ضواحي عنبرة', 15, true).setOrigin(0.5, 0);
+    this.zoneText = this.text(0, 0, 'ضواحي عنبرة', 15, true).setOrigin(1, 0.5);
 
     // Joystick
     this.gStick = this.add.graphics();
@@ -44,7 +46,7 @@ export class HudScene extends Phaser.Scene {
 
     // Messages
     this.msg = this.text(0, 0, '', 30, true).setOrigin(0.5).setAlpha(0);
-    this.hint = this.text(0, 0, this.touch ? '' : 'الحركة WASD   ·   الضرب Space   ·   الدوران K   ·   الاندفاع L   ·   الجرعة H', 14, true)
+    this.hint = this.text(0, 0, this.touch ? '' : 'الحركة WASD  ·  الضرب Space  ·  الدوامة K  ·  الطعنة L  ·  ضربة الأرض U  ·  درع الشمس I  ·  الجرعة H', 14, true)
       .setOrigin(0.5, 1).setAlpha(0.85);
     this.rotate = this.text(0, 0, 'لف الموبايل بالعرض عشان تلعب أحسن', 16, true).setOrigin(0.5, 0).setVisible(false);
 
@@ -107,6 +109,14 @@ export class HudScene extends Phaser.Scene {
     } else if (id === 'dash') {
       g.lineBetween(-12, -10, -2, 0); g.lineBetween(-2, 0, -12, 10);
       g.lineBetween(2, -10, 12, 0); g.lineBetween(12, 0, 2, 10);
+    } else if (id === 'slam') {
+      g.lineBetween(0, -16, 0, 4); g.fillStyle(0xf6e3bd).fillTriangle(-8, 0, 8, 0, 0, 10);
+      g.lineBetween(-16, 14, 16, 14);
+      g.lineStyle(2.5 * s, COLORS.amber, 1).lineBetween(-4, 14, -10, 20).lineBetween(5, 14, 11, 20);
+    } else if (id === 'shield') {
+      g.beginPath(); g.arc(0, 8, 16, Math.PI, 0); g.strokePath();
+      g.lineBetween(-18, 8, 18, 8);
+      g.fillStyle(COLORS.amber).fillCircle(0, -1, 5);
     } else if (id === 'potion') {
       g.fillStyle(0xd8393a).fillCircle(0, 4, 11);
       g.fillStyle(0xf6e3bd).fillRect(-4, -14, 8, 9);
@@ -132,14 +142,15 @@ export class HudScene extends Phaser.Scene {
     // minimap
     this.mapW = Math.min(170, W * 0.22); this.mapH = this.mapW / 2;
     this.mapX = W - pad - this.mapW / 2; this.mapY = pad + this.mapH / 2 + 6;
-    this.zoneText.setPosition(this.mapX, this.mapY + this.mapH / 2 + 8);
+    this.zoneText.setPosition(this.mapX - this.mapW / 2 - 6, this.mapY);
 
     // buttons
     const ax = W - pad - 62, ay = H - pad - 62;
     this.buttons.attack.c.setPosition(ax, ay);
-    const around = [[-112, 8], [-82, -78], [-8, -112]];
+    // four skills on an arc round the attack button, the potion just outside it
+    const around = [[-135, 0], [-117, -68], [-68, -117], [0, -135], [-205, 22]];
     SKILLS.forEach((s, i) => this.buttons[s.id].c.setPosition(ax + around[i][0], ay + around[i][1]));
-    this.potionText.setPosition(ax - 8 + 20, ay - 112 + 20);
+    this.potionText.setPosition(ax - 205 + 20, ay + 22 + 20);
 
     this.stickHome = { x: pad + 90, y: H - pad - 90 };
     this.msg.setPosition(W / 2, H * 0.3);

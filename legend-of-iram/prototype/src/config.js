@@ -36,6 +36,11 @@ export const PLAYER = {
   spinCd: 5,
   dashDist: 190,
   dashCd: 3,
+  slamRange: 175,
+  slamCd: 8,
+  shieldCd: 14,
+  shieldTime: 5,
+  shieldCut: 0.6, // share of damage the sun shield stops
   potionCd: 2,
   potions: 3,
 };

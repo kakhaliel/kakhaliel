@@ -33,11 +33,13 @@ export class WorldScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', this.fitZoom, this));
 
     // Keyboard for computers
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,J,K,L,H');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,J,K,L,H,U,I');
     this.keys.SPACE.on('down', () => this.action('attack'));
     this.keys.J.on('down', () => this.action('attack'));
     this.keys.K.on('down', () => this.action('spin'));
     this.keys.L.on('down', () => this.action('dash'));
+    this.keys.U.on('down', () => this.action('slam'));
+    this.keys.I.on('down', () => this.action('shield'));
     this.keys.H.on('down', () => this.action('potion'));
     this.attackHeld = false;
 
@@ -188,7 +190,9 @@ export class WorldScene extends Phaser.Scene {
     const move = this.moveVector();
     if (name === 'attack') p.tryAttack(this.enemies);
     if (name === 'spin') p.trySpin(this.enemies);
-    if (name === 'dash') p.tryDash(move);
+    if (name === 'dash') p.tryDash(move, this.enemies);
+    if (name === 'slam') p.trySlam(this.enemies);
+    if (name === 'shield') p.tryShield();
     if (name === 'potion') p.tryPotion();
   }
 
@@ -206,6 +210,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(_, deltaMs) {
+    // hit-stop: the world holds still for a moment when a blow lands
+    if (this.frozenUntil && this.time.now < this.frozenUntil) return;
     const dt = Math.min(deltaMs / 1000, 0.05);
     const move = this.moveVector();
     this.player.update(dt, move);

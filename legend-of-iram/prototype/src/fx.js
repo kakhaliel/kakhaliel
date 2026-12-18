@@ -74,3 +74,57 @@ export function sparks(scene, x, y, color, count = 10, depth = 99999) {
     });
   }
 }
+
+// Painted effect sheets (assets/fx-*.webp). Glow effects are drawn additive.
+export const FX = {
+  slash: { w: 195, h: 225, n: 6, fps: 24, add: true, origin: [0.5, 0.5] },
+  impact: { w: 159, h: 158, n: 6, fps: 24, add: true, origin: [0.5, 0.5] },
+  spin: { w: 393, h: 252, n: 4, fps: 12, add: true, origin: [0.5, 0.5] },
+  slam: { w: 430, h: 352, n: 4, fps: 7, add: false, origin: [0.5, 0.56] },
+  shield: { w: 268, h: 201, n: 4, fps: 12, add: true, origin: [0.5, 0.82] },
+  dash: { w: 252, h: 103, n: 6, fps: 22, add: false, origin: [0.04, 0.7] },
+};
+
+export function loadFx(scene) {
+  for (const [k, f] of Object.entries(FX)) {
+    scene.load.spritesheet('fx-' + k, 'assets/fx-' + k + '.webp', { frameWidth: f.w, frameHeight: f.h });
+  }
+}
+
+function fxAnim(scene, k) {
+  const key = 'fx-' + k;
+  if (!scene.anims.exists(key)) {
+    const f = FX[k];
+    scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(key, { start: 0, end: f.n - 1 }), frameRate: f.fps, repeat: 0 });
+  }
+  return key;
+}
+
+// Play one effect once and remove it. opts: scale, depth, angle (deg), flipX, alpha, speed, keep, add
+export function playFx(scene, k, x, y, opts = {}) {
+  const f = FX[k];
+  const s = scene.add.sprite(x, y, 'fx-' + k, 0)
+    .setOrigin(opts.originX ?? f.origin[0], opts.originY ?? f.origin[1])
+    .setScale(opts.scale ?? 1)
+    .setDepth(opts.depth ?? y + 5)
+    .setAngle(opts.angle || 0)
+    .setFlipX(!!opts.flipX)
+    .setAlpha(opts.alpha ?? 1);
+  if (opts.scaleY) s.setScale(opts.scale ?? 1, opts.scaleY);
+  if (opts.add ?? f.add) s.setBlendMode(Phaser.BlendModes.ADD);
+  s.play(fxAnim(scene, k));
+  if (opts.speed) s.anims.timeScale = opts.speed;
+  if (!opts.keep) s.once('animationcomplete', () => s.destroy());
+  return s;
+}
+
+// Freeze the action for a few hundredths of a second when a blow lands:
+// the single cheapest trick for making hits feel heavy.
+export function hitStop(scene, ms) {
+  if (scene.frozenUntil && scene.frozenUntil > scene.time.now + ms) return;
+  scene.frozenUntil = scene.time.now + ms;
+  scene.anims.pauseAll();
+  scene.time.delayedCall(ms, () => {
+    if (scene.time.now >= scene.frozenUntil - 1) scene.anims.resumeAll();
+  });
+}
