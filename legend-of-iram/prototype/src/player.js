@@ -424,7 +424,7 @@ export class Player {
       this.potions = PLAYER.potions;
       ring(this.scene, this.x, this.y, 170, COLORS.xp, this.y - 1);
       sparks(this.scene, this.x, this.y - 70, COLORS.xp, 26);
-      floatText(this.scene, this.x, this.y - 190, 'لفل جديد! ' + this.level, { color: '#ffd76a', size: 34, rtl: true, pop: true, duration: 1600, rise: 80 });
+      floatText(this.scene, this.x, this.y - 190, 'المستوى ' + this.level + '!', { color: '#ffd76a', size: 34, rtl: true, pop: true, duration: 1600, rise: 80 });
       this.scene.events.emit('level-up', this.level);
     }
   }

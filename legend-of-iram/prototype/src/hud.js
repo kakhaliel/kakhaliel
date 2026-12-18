@@ -45,9 +45,9 @@ export class HudScene extends Phaser.Scene {
 
     // Messages
     this.msg = this.text(0, 0, '', 30, true).setOrigin(0.5).setAlpha(0);
-    this.hint = this.text(0, 0, this.touch ? '' : 'وقّف الماوس على أي زرار تشوف تفاصيله  ·  الحركة WASD  ·  الضرب Space  ·  الدوامة K  ·  الطعنة L  ·  ضربة الأرض U  ·  درع الشمس I  ·  الجرعة H', 14, true)
+    this.hint = this.text(0, 0, this.touch ? '' : 'مرّر المؤشر على أي مهارة لترى تفاصيلها  ·  الحركة WASD  ·  الضرب Space  ·  الدوامة K  ·  الطعنة L  ·  ضربة الأرض U  ·  درع الشمس I  ·  الجرعة H', 14, true)
       .setOrigin(0.5, 1).setAlpha(0.85);
-    this.rotate = this.text(0, 0, 'لف الموبايل بالعرض عشان تلعب أحسن', 16, true).setOrigin(0.5, 0).setVisible(false);
+    this.rotate = this.text(0, 0, 'أدِر هاتفك أفقيًا لتجربة أفضل', 16, true).setOrigin(0.5, 0).setVisible(false);
 
     this.input.addPointer(3);
     this.input.on('pointerdown', this.onDown, this);
@@ -56,8 +56,8 @@ export class HudScene extends Phaser.Scene {
     this.input.on('pointerupoutside', this.onUp, this);
 
     const w = this.world;
-    w.events.on('player-died', () => this.flash('سقطت! هترجع بعد 3 ثواني', '#ff8b7a'));
-    w.events.on('level-up', (l) => this.flash('وصلت لفل ' + l, '#ffd76a'));
+    w.events.on('player-died', () => this.flash('سقطتَ في المعركة… تُبعث بعد 3 ثوانٍ', '#ff8b7a'));
+    w.events.on('level-up', (l) => this.flash('بلغتَ المستوى ' + l, '#ffd76a'));
 
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -130,7 +130,7 @@ export class HudScene extends Phaser.Scene {
   showTip(id, byHold = true) {
     const t = this.tip, s = SKILL_INFO[id], pl = this.world.player;
     t.id = id; t.byHold = !!this.press;
-    const W = Math.min(330, this.scale.width - 24), pad = 14, inner = W - pad * 2;
+    const W = Math.min(390, this.scale.width - 24), pad = 14, inner = W - pad * 2;
     t.icon.setFrame(6 + s.icon).setPosition(W - pad, pad);
     t.name.setText(s.name).setPosition(W - pad - 72, pad + 4);
     t.kind.setText(s.kind + '  ·  ' + s.tree).setPosition(W - pad - 72, pad + 34);
@@ -167,9 +167,9 @@ export class HudScene extends Phaser.Scene {
   refreshTipState(force) {
     const t = this.tip, pl = this.world.player, left = pl.cd[t.id] || 0;
     let str, col;
-    if (t.id === 'potion' && pl.potions <= 0) { str = 'مفيش جرعات معاك'; col = '#ff8b7a'; }
-    else if (left > 0.05) { str = 'جاهزة بعد ' + left.toFixed(1) + ' ثانية'; col = '#ffb27a'; }
-    else { str = 'جاهزة'; col = '#7dff9a'; }
+    if (t.id === 'potion' && pl.potions <= 0) { str = 'نفدت الجرعات'; col = '#ff8b7a'; }
+    else if (left > 0.05) { str = 'تتجدّد خلال ' + left.toFixed(1) + ' ث'; col = '#ffb27a'; }
+    else { str = 'جاهزة للاستخدام'; col = '#7dff9a'; }
     if (force || str !== t.state.text) t.state.setText(str).setColor(col);
   }
 

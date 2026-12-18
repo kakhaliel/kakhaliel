@@ -52,7 +52,7 @@ class TitleScene extends Phaser.Scene {
     });
     this.title = this.add.text(0, 0, 'أسطورة إرَم', style(64)).setOrigin(0.5);
     this.sub = this.add.text(0, 0, 'LEGEND OF IRAM', { ...style(20, '#ffcf7a'), rtl: false, letterSpacing: 6 }).setOrigin(0.5);
-    this.note = this.add.text(0, 0, 'نموذج أولي: فارس واحد في ضواحي عنبرة', style(16)).setOrigin(0.5);
+    this.note = this.add.text(0, 0, 'نموذج أولي: فارسٌ وحيد في ضواحي عنبرة', style(16)).setOrigin(0.5);
 
     this.btn = this.add.container(0, 0);
     const bg = this.add.graphics();
