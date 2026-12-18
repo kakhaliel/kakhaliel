@@ -56,6 +56,10 @@ export const PLAYER = {
   potions: 3,
 };
 
+// keyboard: key -> action (movement is on the arrow keys)
+export const KEYMAP = { SPACE: 'attack', Q: 'spin', W: 'dash', E: 'slam', R: 'shield', F: 'potion' };
+export const KEY_LABEL = { attack: 'Space', spin: 'Q', dash: 'W', slam: 'E', shield: 'R', potion: 'F' };
+
 export const SCORPION = {
   count: 7,
   speed: 78,

@@ -1,5 +1,5 @@
 // Screen overlay: portrait and bars, minimap, joystick, skill buttons.
-import { FONT, COLORS, PLAYER, MAP, MINIMAP, xpNeed } from './config.js';
+import { FONT, COLORS, PLAYER, MAP, MINIMAP, KEY_LABEL, xpNeed } from './config.js';
 import { SKILL_INFO, skillLines } from './skills.js';
 
 const PF = 100; // portrait frame size on screen
@@ -58,7 +58,7 @@ export class HudScene extends Phaser.Scene {
 
     // Messages
     this.msg = this.text(0, 0, '', 30, true).setOrigin(0.5).setAlpha(0);
-    this.hint = this.text(0, 0, this.touch ? '' : 'مرّر المؤشر على أي مهارة لترى تفاصيلها  ·  الحركة WASD  ·  الضرب Space  ·  الدوامة K  ·  الطعنة L  ·  ضربة الأرض U  ·  درع الشمس I  ·  الجرعة H', 14, true)
+    this.hint = this.text(0, 0, this.touch ? '' : 'الحركة بالأسهم  ·  الضرب Space  ·  المهارات Q W E R  ·  الجرعة F  ·  مرّر المؤشر على أي مهارة لترى تفاصيلها', 14, true)
       .setOrigin(0.5, 1).setAlpha(0.85);
 
     this.input.addPointer(3);
@@ -94,6 +94,16 @@ export class HudScene extends Phaser.Scene {
     const rim = this.add.image(0, 0, id === 'attack' ? 'ui-ring-big' : 'ui-ring').setDisplaySize(2 * r * RING, 2 * r * RING);
     const hit = this.add.circle(0, 0, r * RING, 0xffffff, 0.001).setInteractive();
     c.add([g, icon, cd, rim, hit]);
+    // on a computer, the key for this button sits on its lower edge
+    if (!this.touch) {
+      const lbl = KEY_LABEL[id];
+      const tag = this.text(0, r * 1.08, lbl, lbl.length > 1 ? 11 : 14).setOrigin(0.5).setColor('#ffe08a').setStroke('#1b1410', 4);
+      const w = Math.max(20, tag.width + 8);
+      const plate = this.add.graphics().fillStyle(0x16100c, 0.92).fillRoundedRect(-w / 2, r * 1.08 - 10, w, 20, 6)
+        .lineStyle(1.5, COLORS.bronze, 1).strokeRoundedRect(-w / 2, r * 1.08 - 10, w, 20, 6);
+      c.addAt(plate, c.length - 1);
+      c.addAt(tag, c.length - 1);
+    }
     hit.on('pointerdown', (p) => {
       p.event?.preventDefault?.();
       c.setScale(0.9);
@@ -257,7 +267,7 @@ export class HudScene extends Phaser.Scene {
 
     this.stickHome = tall ? { x: pad + 86, y: H - pad - 250 } : { x: pad + 90, y: H - pad - 90 };
     this.msg.setPosition(W / 2, H * 0.19);
-    this.hint.setPosition(W / 2, H - 8);
+    this.hint.setPosition(Math.max(this.hint.width / 2 + pad, (W - 340) / 2), H - 8); // clear of the skill buttons
   }
 
   onDown(p, over) {

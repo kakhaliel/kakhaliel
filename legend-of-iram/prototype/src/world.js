@@ -1,5 +1,5 @@
 // The playable area: "Anbara outskirts" with sand, a caravan road, palms, rocks and scorpions.
-import { MAP, MINIMAP, COLORS, SCORPION, isoToWorld, worldToIso, groundDist, rand } from './config.js';
+import { KEYMAP, MAP, MINIMAP, COLORS, SCORPION, isoToWorld, worldToIso, groundDist, rand } from './config.js';
 import { Player } from './player.js';
 import { Scorpion } from './scorpion.js';
 
@@ -34,14 +34,9 @@ export class WorldScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', this.fitZoom, this));
 
     // Keyboard for computers
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,J,K,L,H,U,I');
-    this.keys.SPACE.on('down', () => this.action('attack'));
-    this.keys.J.on('down', () => this.action('attack'));
-    this.keys.K.on('down', () => this.action('spin'));
-    this.keys.L.on('down', () => this.action('dash'));
-    this.keys.U.on('down', () => this.action('slam'));
-    this.keys.I.on('down', () => this.action('shield'));
-    this.keys.H.on('down', () => this.action('potion'));
+    // computers: arrows walk, Space strikes, Q W E R are the four skills, F drinks a potion
+    this.keys = this.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,SPACE,Q,W,E,R,F');
+    for (const [key, name] of Object.entries(KEYMAP)) this.keys[key].on('down', () => this.action(name));
     this.attackHeld = false;
 
     this.scene.launch('hud', { world: this });
@@ -202,10 +197,10 @@ export class WorldScene extends Phaser.Scene {
   moveVector() {
     const k = this.keys;
     let x = 0, y = 0;
-    if (k.A.isDown || k.LEFT.isDown) x -= 1;
-    if (k.D.isDown || k.RIGHT.isDown) x += 1;
-    if (k.W.isDown || k.UP.isDown) y -= 1;
-    if (k.S.isDown || k.DOWN.isDown) y += 1;
+    if (k.LEFT.isDown) x -= 1;
+    if (k.RIGHT.isDown) x += 1;
+    if (k.UP.isDown) y -= 1;
+    if (k.DOWN.isDown) y += 1;
     const stick = this.registry.get('stick');
     if (stick && (stick.x || stick.y)) { x = stick.x; y = stick.y; }
     const len = Math.hypot(x, y);

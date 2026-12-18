@@ -40,6 +40,15 @@ class BootScene extends Phaser.Scene {
   create() { this.scene.start('title'); }
 }
 
+// Keys reach the game only while its page has focus; inside an app's frame a click
+// on the canvas does not always give it, so take it on every press.
+function focusGame(game) {
+  const c = game.canvas;
+  if (!c.hasAttribute('tabindex')) c.setAttribute('tabindex', '0');
+  c.style.outline = 'none';
+  try { window.focus(); c.focus({ preventScroll: true }); } catch (e) { /* nothing to do */ }
+}
+
 class TitleScene extends Phaser.Scene {
   constructor() { super('title'); }
 
@@ -110,6 +119,7 @@ class TitleScene extends Phaser.Scene {
     }
     try { localStorage.setItem('iram-name', name); } catch (e) { /* storage may be off */ }
     this.box.blur();
+    focusGame(this.sys.game);
     try {
       if (this.sys.game.device.input.touch && !this.scale.isFullscreen) this.scale.startFullscreen();
       screen.orientation?.lock?.('landscape').catch(() => {});
@@ -135,6 +145,7 @@ function boot() {
   });
   window.claude?.hot?.snapshot?.(() => game.registry.get('save') || {});
   window.iramGame = game;
+  window.addEventListener('pointerdown', (e) => { if (e.target === game.canvas) focusGame(game); });
   // landscape only: while a phone is held upright the page shows a "turn your phone" card
   // (index.html) and the game sleeps, so no fight goes on behind it
   const upright = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
