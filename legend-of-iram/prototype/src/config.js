@@ -42,6 +42,12 @@ export const PLAYER = {
   shieldTime: 5,
   shieldCut: 0.6, // share of damage the sun shield stops
   potionCd: 2,
+  potionHeal: 0.5,
+  // damage of each skill as a share of the weapon hit
+  attackMult: 1,
+  spinMult: 1.4,
+  dashMult: 1.3,
+  slamMult: 1.8,
   potions: 3,
 };
 

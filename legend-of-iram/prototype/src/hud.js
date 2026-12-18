@@ -1,13 +1,10 @@
 // Screen overlay: portrait and bars, minimap, joystick, skill buttons.
 import { FONT, COLORS, PLAYER, xpNeed } from './config.js';
+import { SKILL_INFO, skillLines } from './skills.js';
 
-const SKILLS = [
-  { id: 'spin', cd: PLAYER.spinCd, icon: 'spin' },
-  { id: 'dash', cd: PLAYER.dashCd, icon: 'dash' },
-  { id: 'slam', cd: PLAYER.slamCd, icon: 'slam' },
-  { id: 'shield', cd: PLAYER.shieldCd, icon: 'shield' },
-  { id: 'potion', cd: PLAYER.potionCd, icon: 'potion' },
-];
+const HOLD_MS = 350; // a press this long opens the skill's details instead of using it
+
+const SKILLS = ['spin', 'dash', 'slam', 'shield', 'potion'].map((id) => ({ id, cd: SKILL_INFO[id].cd }));
 
 export class HudScene extends Phaser.Scene {
   constructor() { super('hud'); }
@@ -43,10 +40,12 @@ export class HudScene extends Phaser.Scene {
     this.makeButton('attack', 48);
     for (const s of SKILLS) this.makeButton(s.id, 31);
     this.potionText = this.text(0, 0, '3', 15).setOrigin(0.5);
+    this.press = null;
+    this.makeTip();
 
     // Messages
     this.msg = this.text(0, 0, '', 30, true).setOrigin(0.5).setAlpha(0);
-    this.hint = this.text(0, 0, this.touch ? '' : 'الحركة WASD  ·  الضرب Space  ·  الدوامة K  ·  الطعنة L  ·  ضربة الأرض U  ·  درع الشمس I  ·  الجرعة H', 14, true)
+    this.hint = this.text(0, 0, this.touch ? '' : 'وقّف الماوس على أي زرار تشوف تفاصيله  ·  الحركة WASD  ·  الضرب Space  ·  الدوامة K  ·  الطعنة L  ·  ضربة الأرض U  ·  درع الشمس I  ·  الجرعة H', 14, true)
       .setOrigin(0.5, 1).setAlpha(0.85);
     this.rotate = this.text(0, 0, 'لف الموبايل بالعرض عشان تلعب أحسن', 16, true).setOrigin(0.5, 0).setVisible(false);
 
@@ -72,56 +71,114 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  // A skill button: the painted icon in a ring. A quick tap uses the skill; holding it
+  // opens the details panel instead (and hovering does on a computer).
   makeButton(id, r) {
     const c = this.add.container(0, 0);
-    const g = this.add.graphics();
+    const ring = id === 'attack' ? COLORS.amber : (id === 'potion' ? 0xe0574d : COLORS.teal);
+    const g = this.add.graphics().fillStyle(0x1b1410, 0.7).fillCircle(0, 0, r);
+    const icon = this.add.image(0, 0, 'skill-icons', SKILL_INFO[id].icon).setDisplaySize(2 * r - 4, 2 * r - 4);
     const cd = this.add.graphics();
-    c.add([g, cd]);
+    const rim = this.add.graphics().lineStyle(4, ring, 0.95).strokeCircle(0, 0, r)
+      .lineStyle(1.5, 0x000000, 0.5).strokeCircle(0, 0, r - 2.5);
     const hit = this.add.circle(0, 0, r + 8, 0xffffff, 0.001).setInteractive();
-    c.add(hit);
+    c.add([g, icon, cd, rim, hit]);
     hit.on('pointerdown', (p) => {
       p.event?.preventDefault?.();
-      if (id === 'attack') this.registry.set('attackHeld', true);
-      this.world.action(id);
       c.setScale(0.9);
+      if (id === 'attack') {
+        // the plain hit fires at once and repeats while held; its panel is on hover only
+        this.registry.set('attackHeld', true);
+        this.world.action(id);
+        this.press = { id, pid: p.id };
+        return;
+      }
+      this.press = { id, pid: p.id, timer: this.time.delayedCall(HOLD_MS, () => this.showTip(id)) };
     });
-    const release = () => { if (id === 'attack') this.registry.set('attackHeld', false); c.setScale(1); };
-    hit.on('pointerup', release);
-    hit.on('pointerout', release);
-    this.drawButton(g, id, r);
+    hit.on('pointerover', (p) => { if (!this.press && !p.wasTouch) this.showTip(id); });
+    hit.on('pointerout', () => { if (!this.press && this.tip.id === id) this.hideTip(); });
     this.buttons[id] = { c, cd, r };
   }
 
-  drawButton(g, id, r) {
-    const ring = id === 'attack' ? COLORS.amber : (id === 'potion' ? 0xe0574d : COLORS.teal);
-    g.fillStyle(0x1b1410, 0.62).fillCircle(0, 0, r);
-    g.lineStyle(4, ring, 0.95).strokeCircle(0, 0, r);
-    g.lineStyle(2, 0xffffff, 0.15).strokeCircle(0, 0, r - 6);
-    const s = r / 31;
-    g.lineStyle(4 * s, 0xf6e3bd, 1);
-    if (id === 'attack') {
-      g.lineStyle(6, 0xe9eef2, 1).lineBetween(-16, 16, 18, -18);
-      g.lineStyle(6, COLORS.amber, 1).lineBetween(-20, 4, -4, 20);
-      g.lineStyle(7, 0x7a4a26, 1).lineBetween(-16, 16, -24, 24);
-    } else if (id === 'spin') {
-      g.beginPath(); g.arc(0, 0, 14, -2.6, 2.2); g.strokePath();
-      g.fillStyle(0xf6e3bd).fillTriangle(9, 14, 20, 6, 15, 20);
-    } else if (id === 'dash') {
-      g.lineBetween(-12, -10, -2, 0); g.lineBetween(-2, 0, -12, 10);
-      g.lineBetween(2, -10, 12, 0); g.lineBetween(12, 0, 2, 10);
-    } else if (id === 'slam') {
-      g.lineBetween(0, -16, 0, 4); g.fillStyle(0xf6e3bd).fillTriangle(-8, 0, 8, 0, 0, 10);
-      g.lineBetween(-16, 14, 16, 14);
-      g.lineStyle(2.5 * s, COLORS.amber, 1).lineBetween(-4, 14, -10, 20).lineBetween(5, 14, 11, 20);
-    } else if (id === 'shield') {
-      g.beginPath(); g.arc(0, 8, 16, Math.PI, 0); g.strokePath();
-      g.lineBetween(-18, 8, 18, 8);
-      g.fillStyle(COLORS.amber).fillCircle(0, -1, 5);
-    } else if (id === 'potion') {
-      g.fillStyle(0xd8393a).fillCircle(0, 4, 11);
-      g.fillStyle(0xf6e3bd).fillRect(-4, -14, 8, 9);
-      g.fillStyle(0xffffff, 0.5).fillCircle(-4, 0, 3);
-    }
+  // Finger or mouse let go: a short press uses the skill, a long one only closes the panel.
+  endPress(p) {
+    const pr = this.press;
+    if (!pr || pr.pid !== p.id) return;
+    this.press = null;
+    this.buttons[pr.id].c.setScale(1);
+    if (pr.id === 'attack') { this.registry.set('attackHeld', false); return; }
+    pr.timer.remove();
+    if (this.tip.id === pr.id && this.tip.byHold) this.hideTip();
+    else { this.world.action(pr.id); if (p.wasTouch) this.hideTip(); }
+  }
+
+  makeTip() {
+    const c = this.add.container(0, 0).setVisible(false).setDepth(50);
+    const bg = this.add.graphics();
+    const icon = this.add.image(0, 0, 'skill-icons', 6).setDisplaySize(60, 60).setOrigin(1, 0);
+    const name = this.text(0, 0, '', 20, true).setColor('#ffcf6e').setOrigin(1, 0);
+    const kind = this.text(0, 0, '', 13, true).setColor('#8fe3d8').setOrigin(1, 0).setStroke('#1b1410', 3);
+    const desc = this.text(0, 0, '', 14, true).setOrigin(1, 0).setStroke('#1b1410', 3).setFontStyle('600');
+    const keys = this.text(0, 0, '', 13.5, true).setColor('#d9b98a').setOrigin(1, 0).setStroke('#1b1410', 3).setLineSpacing(5);
+    const vals = this.text(0, 0, '', 13.5, true).setColor('#fff3da').setOrigin(1, 0).setStroke('#1b1410', 3).setLineSpacing(5);
+    const extra = this.text(0, 0, '', 13, true).setColor('#9ee6a0').setOrigin(1, 0).setStroke('#1b1410', 3).setLineSpacing(4);
+    const state = this.text(0, 0, '', 13, true).setOrigin(1, 0).setStroke('#1b1410', 3);
+    c.add([bg, icon, name, kind, desc, keys, vals, extra, state]);
+    this.tip = { c, bg, icon, name, kind, desc, keys, vals, extra, state, id: null };
+  }
+
+  showTip(id, byHold = true) {
+    const t = this.tip, s = SKILL_INFO[id], pl = this.world.player;
+    t.id = id; t.byHold = !!this.press;
+    const W = Math.min(330, this.scale.width - 24), pad = 14, inner = W - pad * 2;
+    t.icon.setFrame(6 + s.icon).setPosition(W - pad, pad);
+    t.name.setText(s.name).setPosition(W - pad - 72, pad + 4);
+    t.kind.setText(s.kind + '  ·  ' + s.tree).setPosition(W - pad - 72, pad + 34);
+    let y = pad + 72;
+    t.desc.setText(s.desc).setWordWrapWidth(inner, true).setPosition(W - pad, y);
+    y += t.desc.height + 10;
+    t.lineY = y;
+    const lines = skillLines(id, pl);
+    t.keys.setText(lines.map((l) => l[0]).join('\n')).setPosition(W - pad, y + 8);
+    t.vals.setText(lines.map((l) => l[1]).join('\n')).setPosition(W - pad - 112, y + 8);
+    y += 8 + t.keys.height + 8;
+    t.extra.setText(s.extra.map((e) => '◆ ' + e).join('\n')).setPosition(W - pad, y);
+    y += t.extra.height + 8;
+    t.state.setPosition(W - pad, y);
+    this.refreshTipState(true);
+    t.h = y + t.state.height + pad - 2; t.w = W;
+    t.bg.clear()
+      .fillStyle(0x000000, 0.35).fillRoundedRect(4, 5, W, t.h, 12)
+      .fillStyle(0x16100c, 0.94).fillRoundedRect(0, 0, W, t.h, 12)
+      .lineStyle(2.5, COLORS.amber, 0.95).strokeRoundedRect(0, 0, W, t.h, 12)
+      .lineStyle(1, 0xffffff, 0.12).strokeRoundedRect(4, 4, W - 8, t.h - 8, 9)
+      .lineStyle(1, COLORS.amber, 0.35).lineBetween(pad, t.lineY, W - pad, t.lineY);
+    // beside the button, towards the screen's middle, kept on screen
+    const b = this.buttons[id];
+    const { width: SW, height: SH } = this.scale;
+    let x = b.c.x - b.r - 14 - W, ty = b.c.y + b.r - t.h;
+    if (x < 8) x = Math.min(SW - W - 8, b.c.x - W / 2), ty = b.c.y - b.r - 14 - t.h;
+    t.c.setPosition(Math.max(8, x), Math.max(8, Math.min(SH - t.h - 8, ty))).setVisible(true).setAlpha(0).setScale(0.96);
+    this.tweens.killTweensOf(t.c);
+    this.tweens.add({ targets: t.c, alpha: 1, scale: 1, duration: 120, ease: 'Quad.easeOut' });
+  }
+
+  // The last line says whether the skill is ready, and updates while the panel is open.
+  refreshTipState(force) {
+    const t = this.tip, pl = this.world.player, left = pl.cd[t.id] || 0;
+    let str, col;
+    if (t.id === 'potion' && pl.potions <= 0) { str = 'مفيش جرعات معاك'; col = '#ff8b7a'; }
+    else if (left > 0.05) { str = 'جاهزة بعد ' + left.toFixed(1) + ' ثانية'; col = '#ffb27a'; }
+    else { str = 'جاهزة'; col = '#7dff9a'; }
+    if (force || str !== t.state.text) t.state.setText(str).setColor(col);
+  }
+
+  hideTip() {
+    const t = this.tip;
+    if (!t.id) return;
+    t.id = null;
+    this.tweens.killTweensOf(t.c);
+    this.tweens.add({ targets: t.c, alpha: 0, duration: 100, onComplete: () => { if (!t.id) t.c.setVisible(false); } });
   }
 
   layout() {
@@ -174,6 +231,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   onUp(p) {
+    this.endPress(p);
     if (p.id === this.stick.id) {
       this.stick.id = null;
       this.registry.set('stick', { x: 0, y: 0 });
@@ -225,6 +283,8 @@ export class HudScene extends Phaser.Scene {
     }
     this.potionText.setText(String(pl.potions));
     this.buttons.potion.c.setAlpha(pl.potions > 0 ? 1 : 0.45);
+
+    if (this.tip.id) this.refreshTipState();
 
     // joystick
     const g = this.gStick.clear();

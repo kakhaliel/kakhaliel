@@ -130,7 +130,7 @@ export class Player {
       for (const t of d.targets) {
         if (t.alive && !d.hit.has(t) && groundDist(this.x, this.y, t.x, t.y) < 70) {
           d.hit.add(t);
-          this.strike(t, 1.3, { knock: 26, stop: 70 });
+          this.strike(t, PLAYER.dashMult, { knock: 26, stop: 70 });
         }
       }
     } else if (this.attacking) {
@@ -231,7 +231,7 @@ export class Player {
         const dx = t.x - this.x, dy = t.y - this.y;
         const d = groundDist(this.x, this.y, t.x, t.y);
         const inFront = dx * Math.cos(dirA) + dy * 2 * Math.sin(dirA) > -20 || d < 45;
-        if (d < PLAYER.attackRange && inFront) this.strike(t, 1, { knock: 14, stop: 55, shake: 0.003 });
+        if (d < PLAYER.attackRange && inFront) this.strike(t, PLAYER.attackMult, { knock: 14, stop: 55, shake: 0.003 });
       }
     });
   }
@@ -243,7 +243,7 @@ export class Player {
     playFx(this.scene, 'spin', this.x, this.y - 34, { scale: 0.9, depth: this.y + 2 });
     for (const t of targets) {
       if (t.alive && groundDist(this.x, this.y, t.x, t.y) < PLAYER.spinRange) {
-        this.strike(t, 1.4, { knock: 30, stop: 70, shake: 0.005 });
+        this.strike(t, PLAYER.spinMult, { knock: 30, stop: 70, shake: 0.005 });
       }
     }
     return true;
@@ -299,7 +299,7 @@ export class Player {
       this.scene.cameras.main.shake(220, 0.011);
       for (const t of targets) {
         if (t.alive && groundDist(this.x, this.y, t.x, t.y) < PLAYER.slamRange) {
-          this.strike(t, 1.8, { knock: 44, stop: 110 });
+          this.strike(t, PLAYER.slamMult, { knock: 44, stop: 110 });
         }
       }
       hitStop(this.scene, 90);
@@ -367,7 +367,7 @@ export class Player {
     if (this.dead || this.cd.potion > 0 || this.potions <= 0 || this.hp >= this.maxHp) return false;
     this.cd.potion = PLAYER.potionCd;
     this.potions -= 1;
-    const heal = Math.round(this.maxHp * 0.5);
+    const heal = Math.round(this.maxHp * PLAYER.potionHeal);
     this.hp = Math.min(this.maxHp, this.hp + heal);
     floatText(this.scene, this.x, this.y - 140, '+' + heal, { color: '#7dff9a' });
     sparks(this.scene, this.x, this.y - 60, 0x7dff9a, 14);

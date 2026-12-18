@@ -33,6 +33,7 @@ class BootScene extends Phaser.Scene {
     this.load.spritesheet('scorpion-walk', 'assets/scorpion-walk.webp', { frameWidth: 257, frameHeight: 235 });
     this.load.spritesheet('scorpion-attack', 'assets/scorpion-attack.webp', { frameWidth: 261, frameHeight: 249 });
     this.load.spritesheet('scorpion-death', 'assets/scorpion-death.webp', { frameWidth: 255, frameHeight: 240 });
+    this.load.spritesheet('skill-icons', 'assets/skill-icons.webp', { frameWidth: 128, frameHeight: 128 });
     this.load.spritesheet('knight-attack', 'assets/knight-attack.webp', { frameWidth: 366, frameHeight: 376 });
   }
 
