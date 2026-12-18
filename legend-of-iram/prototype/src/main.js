@@ -1,5 +1,6 @@
 // Entry point: loads the art, shows the title screen, then starts the world.
 import { loadFx } from './fx.js';
+import { loadPoses } from './player.js';
 import { FONT, COLORS } from './config.js';
 import { WorldScene } from './world.js';
 import { HudScene } from './hud.js';
@@ -28,6 +29,7 @@ class BootScene extends Phaser.Scene {
     this.load.spritesheet('knight-death', 'assets/knight-death.webp', { frameWidth: 494, frameHeight: 376 });
     // the knight's sword attack: same 5 directions x 8 frames, wider cells
     loadFx(this);
+    loadPoses(this);
     this.load.spritesheet('scorpion-walk', 'assets/scorpion-walk.webp', { frameWidth: 257, frameHeight: 235 });
     this.load.spritesheet('scorpion-attack', 'assets/scorpion-attack.webp', { frameWidth: 261, frameHeight: 249 });
     this.load.spritesheet('scorpion-death', 'assets/scorpion-death.webp', { frameWidth: 255, frameHeight: 240 });

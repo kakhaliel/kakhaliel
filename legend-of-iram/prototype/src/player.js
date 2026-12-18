@@ -29,7 +29,21 @@ function screenDirToGround(x, y) {
   return { x: gx / l, y: gy / l };
 }
 const IMPACT_FRAME = 4; // 0-based frame where the blade lands
-const SPIN_TIME = 0.36;
+// Skill sheets (assets/knight-<name>.webp): one row each, drawn facing down-left
+// (thrust-w: facing left); the right side is the same art mirrored.
+// [frame width, frame height, origin x, origin y, frames, frames per second]
+const POSES = {
+  spin: [265, 314, 0.499, 0.984, 8, 22],
+  slam: [258, 340, 0.583, 0.984, 8, 13.3], // sword hits the ground on frame 5, at 0.3 s
+  shield: [225, 357, 0.434, 0.986, 8, 12],  // shield blazes on frame 4
+  'thrust-sw': [380, 313, 0.634, 0.984, 6, 20],
+  'thrust-w': [368, 313, 0.652, 0.984, 6, 20],
+};
+export function loadPoses(scene) {
+  for (const [k, p] of Object.entries(POSES)) {
+    scene.load.spritesheet('knight-' + k, 'assets/knight-' + k + '.webp', { frameWidth: p[0], frameHeight: p[1] });
+  }
+}
 
 export class Player {
   constructor(scene, x, y, save = {}) {
@@ -45,8 +59,7 @@ export class Player {
     this.dead = false;
     this.cd = { attack: 0, spin: 0, dash: 0, slam: 0, shield: 0, potion: 0 };
     this.dash = null;
-    this.spinT = 0;  // seconds left of the spin pose
-    this.hop = 0;    // height of the ground-slam jump
+    this.pose = null; // a skill animation playing: { key, flip }
     this.shieldT = 0;
     this.shieldFx = null;
     this.walkT = 0;
@@ -102,7 +115,6 @@ export class Player {
   update(dt, move) {
     for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt);
     if (this.dead) return;
-    this.spinT = Math.max(0, this.spinT - dt);
     if (this.shieldT > 0) {
       this.shieldT -= dt;
       if (this.shieldT <= 0) this.dropShield();
@@ -149,13 +161,8 @@ export class Player {
     const s = this.sprite;
     // walking uses the painted frames; standing still breathes a little
     const [row, mirrored] = DIR8[this.dir];
-    let row2 = row, mirrored2 = mirrored;
-    if (this.spinT > 0) {
-      // whirl: the slash pose shown round all eight directions
-      const step = Math.floor((1 - this.spinT / SPIN_TIME) * 8);
-      [row2, mirrored2] = DIR8[(this.spinDir + step) % 8];
-      s.stop();
-      s.setTexture('knight-attack', ROWS.indexOf(row2) * 8 + IMPACT_FRAME);
+    if (this.pose) {
+      // a skill animation runs by itself until it ends
     } else if (this.attacking) {
       // the attack animation runs by itself until it ends
     } else if (moving && !this.dash) {
@@ -174,9 +181,13 @@ export class Player {
       const key = 'idle-' + row;
       if (s.anims.currentAnim?.key !== key || !s.anims.isPlaying) { s.anims.timeScale = 1; s.play(key); }
     }
-    s.setOrigin(0.5, ORIGIN[s.texture.key]);
-    s.setPosition(this.x, this.y - this.hop);
-    s.setFlipX(mirrored2);
+    if (this.pose) {
+      const p = POSES[this.pose.name];
+      s.setOrigin(this.pose.flip ? 1 - p[2] : p[2], p[3]).setFlipX(this.pose.flip);
+    } else {
+      s.setOrigin(0.5, ORIGIN[s.texture.key]).setFlipX(mirrored);
+    }
+    s.setPosition(this.x, this.y);
     s.setAngle(0);
     s.setScale(SCALE);
     s.setDepth(this.y);
@@ -186,7 +197,7 @@ export class Player {
   }
 
   tryAttack(targets) {
-    if (this.dead || this.cd.attack > 0) return;
+    if (this.dead || this.pose || this.cd.attack > 0) return;
     this.cd.attack = PLAYER.attackCd;
     // turn toward the nearest enemy in reach, so a tap on a phone just works
     let near = null, nd = PLAYER.attackRange * 1.4;
@@ -226,11 +237,9 @@ export class Player {
   }
 
   trySpin(targets) {
-    if (this.dead || this.cd.spin > 0) return false;
+    if (this.dead || this.pose || this.cd.spin > 0) return false;
     this.cd.spin = PLAYER.spinCd;
-    this.attacking = false;
-    this.spinT = SPIN_TIME;
-    this.spinDir = this.dir;
+    this.playPose('spin');
     playFx(this.scene, 'spin', this.x, this.y - 34, { scale: 0.9, depth: this.y + 2 });
     for (const t of targets) {
       if (t.alive && groundDist(this.x, this.y, t.x, t.y) < PLAYER.spinRange) {
@@ -238,6 +247,28 @@ export class Player {
       }
     }
     return true;
+  }
+
+  // Play one of the skill animations; the knight is planted until it ends.
+  playPose(name, opts = {}) {
+    const s = this.sprite, key = 'knight-' + name;
+    if (!this.scene.anims.exists(key)) {
+      const p = POSES[name];
+      this.scene.anims.create({ key, frames: this.scene.anims.generateFrameNumbers(key, { start: 0, end: p[4] - 1 }), frameRate: p[5], repeat: 0 });
+    }
+    // the art faces left: mirror it when the knight faces the right half
+    const a = this.dir * Math.PI / 4;
+    const flip = Math.cos(a) > 0.01 || (Math.abs(Math.cos(a)) <= 0.01 && this.facing > 0);
+    const pose = { name, flip };
+    this.pose = pose;
+    this.attacking = true;
+    s.anims.timeScale = 1;
+    s.play({ key, startFrame: opts.startFrame || 0 });
+    s.once('animationcomplete-' + key, () => {
+      if (this.pose !== pose) return; // a newer move took over
+      this.pose = null;
+      this.attacking = false;
+    });
   }
 
   // One blow on one enemy: damage, painted impact, a push away, a short freeze.
@@ -255,16 +286,10 @@ export class Player {
 
   // Ground slam: a short jump, then the sword comes down and the sand cracks.
   trySlam(targets) {
-    if (this.dead || this.cd.slam > 0 || this.dash) return false;
+    if (this.dead || this.pose || this.cd.slam > 0 || this.dash) return false;
     this.cd.slam = PLAYER.slamCd;
-    this.attacking = true;
-    const s = this.sprite;
-    const LAND = 0.3;
-    s.anims.timeScale = (IMPACT_FRAME / ATTACK_FPS) / LAND;
-    s.play('attack-' + DIR8[this.dir][0]);
-    s.setFlipX(DIR8[this.dir][1]);
-    s.once('animationcomplete', () => { this.attacking = false; s.anims.timeScale = 1; });
-    this.scene.tweens.add({ targets: this, hop: { from: 0, to: 42 }, duration: LAND * 500, ease: 'Quad.easeOut', yoyo: true });
+    const LAND = 0.3; // the painted jump lands on frame 5
+    this.playPose('slam');
     this.scene.time.delayedCall(LAND * 1000, () => {
       if (this.dead) return;
       // the cracks stay on the ground a moment, then fade
@@ -284,17 +309,23 @@ export class Player {
 
   // Sun shield: a dome of light that stops most of the damage for a few seconds.
   tryShield() {
-    if (this.dead || this.cd.shield > 0) return false;
+    if (this.dead || this.pose || this.cd.shield > 0) return false;
     this.cd.shield = PLAYER.shieldCd;
     this.dropShield(true);
     this.shieldT = PLAYER.shieldTime;
-    const fx = playFx(this.scene, 'shield', this.x, this.y, { scale: 0.86, keep: true, depth: this.y + 2 });
-    fx.once('animationcomplete', () => {
-      if (this.shieldFx !== fx) return;
-      fx.setFrame(3);
-      this.shieldPulse = this.scene.tweens.add({ targets: fx, alpha: { from: 0.8, to: 0.5 }, duration: 600, yoyo: true, repeat: -1 });
+    this.playPose('shield');
+    // the dome rises when the sun on the shield blazes (frame 4)
+    this.scene.time.delayedCall(3 / POSES.shield[5] * 1000, () => {
+      if (this.dead || this.shieldT <= 0 || this.shieldFx) return;
+      // tall enough to close over the helmet: the art's dome is flatter than the knight
+      const fx = playFx(this.scene, 'shield', this.x, this.y, { scale: 1.0, scaleY: 1.3, keep: true, depth: this.y + 2 });
+      fx.once('animationcomplete', () => {
+        if (this.shieldFx !== fx) return;
+        fx.setFrame(3);
+        this.shieldPulse = this.scene.tweens.add({ targets: fx, alpha: { from: 0.8, to: 0.5 }, duration: 600, yoyo: true, repeat: -1 });
+      });
+      this.shieldFx = fx;
     });
-    this.shieldFx = fx;
     return true;
   }
 
@@ -305,7 +336,7 @@ export class Player {
     this.shieldFx = null;
     if (this.shieldPulse) { this.shieldPulse.remove(); this.shieldPulse = null; }
     if (now) { fx.destroy(); return; }
-    this.scene.tweens.add({ targets: fx, alpha: 0, scale: 0.95, duration: 250, onComplete: () => fx.destroy() });
+    this.scene.tweens.add({ targets: fx, alpha: 0, scaleX: 0.9, scaleY: 1.15, duration: 250, onComplete: () => fx.destroy() });
   }
 
   tryDash(move, targets = []) {
@@ -318,6 +349,9 @@ export class Player {
     const dur = 0.18;
     const g = screenDirToGround(dx / len, dy / len);
     this.aim(g.x, g.y);
+    // lunge: the front art going down, the side art going sideways or up
+    const row = DIR8[this.dir][0];
+    this.playPose(row === 's' || row === 'sw' ? 'thrust-sw' : 'thrust-w', { startFrame: 1 });
     this.dash = { t: dur, vx: g.x * PLAYER.dashDist / dur, vy: (g.y * PLAYER.dashDist / dur) / 2, targets, hit: new Set() };
     // dust kicked up behind: the art trails to the right of a body moving left
     const sx = g.x, sy = g.y / 2, phi = Math.atan2(sy, sx) * 180 / Math.PI;
@@ -358,7 +392,7 @@ export class Player {
   die() {
     this.dead = true;
     this.attacking = false;
-    this.spinT = 0; this.hop = 0;
+    this.pose = null;
     this.dropShield(true);
     this.swing = 0;
     const [row, mirrored] = DIR8[this.dir];
