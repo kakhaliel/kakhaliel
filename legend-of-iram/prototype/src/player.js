@@ -9,6 +9,11 @@ const IDLE_FRAME = 2; // the 'passing' pose, both feet under the body
 const ROWS = ['s', 'sw', 'w', 'nw', 'n'];
 // 8 screen directions, clockwise from right, as [row, mirrored]
 const DIR8 = [['w', true], ['sw', true], ['s', false], ['sw', false], ['w', false], ['nw', false], ['n', false], ['nw', true]];
+// assets/knight-attack.webp has the same rows; its cells are bigger so the
+// sword fits, so its ground point sits at a different height in the frame
+const ORIGIN = { 'knight-walk': 0.93, 'knight-attack': 0.937 };
+const ATTACK_FPS = 18;
+const IMPACT_FRAME = 4; // 0-based frame where the blade lands
 
 export class Player {
   constructor(scene, x, y, save = {}) {
@@ -33,6 +38,12 @@ export class Player {
         scene.anims.create({ key: 'walk-' + d, frames: scene.anims.generateFrameNumbers('knight-walk', { start: r * 8, end: r * 8 + 7 }), frameRate: 11, repeat: -1 });
       }
     });
+    ROWS.forEach((d, r) => {
+      if (!scene.anims.exists('attack-' + d)) {
+        scene.anims.create({ key: 'attack-' + d, frames: scene.anims.generateFrameNumbers('knight-attack', { start: r * 8, end: r * 8 + 7 }), frameRate: ATTACK_FPS, repeat: 0 });
+      }
+    });
+    this.attacking = false;
     this.dir = 1; // index into DIR8; starts facing down-left
     this.sprite = scene.add.sprite(x, y, 'knight-walk', this.idleFrame()).setOrigin(0.5, 0.93).setScale(SCALE);
     this.ring = scene.add.ellipse(x, y, 92, 34).setStrokeStyle(3, COLORS.teal, 0.55);
@@ -69,6 +80,8 @@ export class Player {
       vx = d.vx; vy = d.vy;
       if (d.t <= 0) this.dash = null;
       if (Math.random() < 0.6) sparks(this.scene, this.x, this.y - 30, COLORS.teal, 1, this.y - 1);
+    } else if (this.attacking) {
+      // planted while the sword swings
     } else if (move.x || move.y) {
       vx = move.x * PLAYER.speed;
       vy = move.y * PLAYER.speed * 0.75;
@@ -92,16 +105,19 @@ export class Player {
     const s = this.sprite;
     // walking uses the painted frames; standing still breathes a little
     const [row, mirrored] = DIR8[this.dir];
-    if (moving && !this.dash) {
+    if (this.attacking) {
+      // the attack animation runs by itself until it ends
+    } else if (moving && !this.dash) {
       const key = 'walk-' + row;
       if (s.anims.currentAnim?.key !== key || !s.anims.isPlaying) {
         // keep the step going when turning, so the legs do not restart
         const prog = s.anims.isPlaying ? s.anims.currentFrame.index - 1 : 0;
         s.play({ key, startFrame: prog });
       }
-    } else if (s.anims.isPlaying || s.frame.name !== this.idleFrame()) {
-      s.stop(); s.setFrame(this.idleFrame());
+    } else if (s.anims.isPlaying || s.texture.key !== 'knight-walk' || s.frame.name !== this.idleFrame()) {
+      s.stop(); s.setTexture('knight-walk', this.idleFrame());
     }
+    s.setOrigin(0.5, ORIGIN[s.texture.key]);
     s.setPosition(this.x, this.y);
     s.setFlipX(mirrored);
     s.setAngle(this.swing * this.facing);
@@ -114,20 +130,40 @@ export class Player {
   tryAttack(targets) {
     if (this.dead || this.cd.attack > 0) return;
     this.cd.attack = PLAYER.attackCd;
-    this.swingAnim(18);
-    slash(this.scene, this.x, this.y, this.facing);
-    let hit = false;
+    // turn toward the nearest enemy in reach, so a tap on a phone just works
+    let near = null, nd = PLAYER.attackRange * 1.4;
     for (const t of targets) {
-      if (!t.alive) continue;
-      const dx = t.x - this.x;
-      const d = groundDist(this.x, this.y, t.x, t.y);
-      const inFront = Math.sign(dx) === this.facing || Math.abs(dx) < 40;
-      if (d < PLAYER.attackRange && inFront) {
-        t.hurt(this.damage(), this);
-        hit = true;
-      }
+      const d = t.alive && groundDist(this.x, this.y, t.x, t.y);
+      if (d && d < nd) { nd = d; near = t; }
     }
-    if (hit) this.scene.cameras.main.shake(70, 0.003);
+    if (near) {
+      const dx = near.x - this.x, dy = near.y - this.y;
+      this.dir = Math.round(((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360) / 45) % 8;
+      if (Math.abs(dx) > 5) this.facing = Math.sign(dx);
+    }
+    this.attacking = true;
+    const s = this.sprite;
+    s.play('attack-' + DIR8[this.dir][0]);
+    s.setFlipX(DIR8[this.dir][1]);
+    s.once('animationcomplete', () => { this.attacking = false; });
+    // damage lands with the blade, not with the button press
+    const dirA = this.dir * Math.PI / 4;
+    this.scene.time.delayedCall(IMPACT_FRAME / ATTACK_FPS * 1000, () => {
+      if (this.dead) return;
+      slash(this.scene, this.x, this.y, Math.cos(dirA) >= 0 ? 1 : -1);
+      let hit = false;
+      for (const t of targets) {
+        if (!t.alive) continue;
+        const dx = t.x - this.x, dy = t.y - this.y;
+        const d = groundDist(this.x, this.y, t.x, t.y);
+        const inFront = dx * Math.cos(dirA) + dy * Math.sin(dirA) > -20 || d < 45;
+        if (d < PLAYER.attackRange && inFront) {
+          t.hurt(this.damage(), this);
+          hit = true;
+        }
+      }
+      if (hit) this.scene.cameras.main.shake(70, 0.003);
+    });
   }
 
   trySpin(targets) {
@@ -150,6 +186,7 @@ export class Player {
 
   tryDash(move) {
     if (this.dead || this.cd.dash > 0) return false;
+    this.attacking = false; // a dash cancels the swing
     this.cd.dash = PLAYER.dashCd;
     let dx = move.x, dy = move.y;
     if (!dx && !dy) dx = this.facing;
@@ -172,9 +209,6 @@ export class Player {
     return true;
   }
 
-  swingAnim(deg) {
-    this.scene.tweens.add({ targets: this, swing: { from: -deg, to: deg }, duration: 140, yoyo: true, onComplete: () => { this.swing = 0; } });
-  }
 
   hurt(amount) {
     if (this.dead || this.dash) return; // dashing dodges hits
@@ -188,7 +222,8 @@ export class Player {
 
   die() {
     this.dead = true;
-    this.sprite.stop().setFrame(this.idleFrame()).setTint(0x555555);
+    this.attacking = false;
+    this.sprite.stop().setTexture('knight-walk', this.idleFrame()).setOrigin(0.5, ORIGIN['knight-walk']).setTint(0x555555);
     this.scene.tweens.add({ targets: this.sprite, angle: 80 * this.facing, alpha: 0.5, duration: 400 });
     this.scene.events.emit('player-died');
     this.scene.time.delayedCall(3000, () => this.respawn());

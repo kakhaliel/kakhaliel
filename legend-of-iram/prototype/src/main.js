@@ -18,6 +18,8 @@ class BootScene extends Phaser.Scene {
     }
     // the knight's walk: 5 directions (rows) x 8 frames
     this.load.spritesheet('knight-walk', 'assets/knight-walk.webp', { frameWidth: 201, frameHeight: 340 });
+    // the knight's sword attack: same 5 directions x 8 frames, wider cells
+    this.load.spritesheet('knight-attack', 'assets/knight-attack.webp', { frameWidth: 366, frameHeight: 376 });
   }
 
   create() { this.scene.start('title'); }
