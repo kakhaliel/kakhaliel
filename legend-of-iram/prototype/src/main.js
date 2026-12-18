@@ -13,7 +13,7 @@ class BootScene extends Phaser.Scene {
       bar.clear().fillStyle(0x3a2a10).fillRect(W * 0.25, H / 2, W * 0.5, 8)
         .fillStyle(COLORS.amber).fillRect(W * 0.25, H / 2, W * 0.5 * v, 8);
     });
-    for (const k of ['knight', 'scorpion', 'palm', 'rocks-a', 'rocks-b', 'portrait', 'keyart']) {
+    for (const k of ['knight', 'palm', 'rocks-a', 'rocks-b', 'portrait', 'keyart']) {
       this.load.image(k, 'assets/' + k + '.webp');
     }
     // painted ground
@@ -26,6 +26,9 @@ class BootScene extends Phaser.Scene {
     // the knight's death: 5 directions x 6 frames, wide cells for the fall
     this.load.spritesheet('knight-death', 'assets/knight-death.webp', { frameWidth: 494, frameHeight: 376 });
     // the knight's sword attack: same 5 directions x 8 frames, wider cells
+    this.load.spritesheet('scorpion-walk', 'assets/scorpion-walk.webp', { frameWidth: 257, frameHeight: 235 });
+    this.load.spritesheet('scorpion-attack', 'assets/scorpion-attack.webp', { frameWidth: 261, frameHeight: 249 });
+    this.load.spritesheet('scorpion-death', 'assets/scorpion-death.webp', { frameWidth: 255, frameHeight: 240 });
     this.load.spritesheet('knight-attack', 'assets/knight-attack.webp', { frameWidth: 366, frameHeight: 376 });
   }
 
