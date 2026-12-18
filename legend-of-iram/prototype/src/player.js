@@ -11,7 +11,8 @@ const ROWS = ['s', 'sw', 'w', 'nw', 'n'];
 const DIR8 = [['w', true], ['sw', true], ['s', false], ['sw', false], ['w', false], ['nw', false], ['n', false], ['nw', true]];
 // assets/knight-attack.webp has the same rows; its cells are bigger so the
 // sword fits, so its ground point sits at a different height in the frame
-const ORIGIN = { 'knight-walk': 0.93, 'knight-idle': 0.93, 'knight-attack': 0.937 };
+const ORIGIN = { 'knight-walk': 0.93, 'knight-idle': 0.93, 'knight-attack': 0.937, 'knight-death': 0.937 };
+// assets/knight-death.webp: same 5 rows, 6 frames each, wide cells for the fall
 // assets/knight-idle.webp: same rows and cell as the walk. Only the frames
 // where the head stays level are used, played forward and back.
 const IDLE_SEQ = { s: [0, 2, 4, 6, 7], sw: [0, 1, 2, 3, 4, 5, 6, 7], w: [0, 2, 4, 6, 7], nw: [0, 2, 3, 6, 7], n: [0, 1, 3, 5, 7] };
@@ -49,6 +50,11 @@ export class Player {
     ROWS.forEach((d, r) => {
       if (!scene.anims.exists('idle-' + d)) {
         scene.anims.create({ key: 'idle-' + d, frames: scene.anims.generateFrameNumbers('knight-idle', { frames: IDLE_SEQ[d].map((i) => r * 8 + i) }), frameRate: 5, repeat: -1, yoyo: true });
+      }
+    });
+    ROWS.forEach((d, r) => {
+      if (!scene.anims.exists('death-' + d)) {
+        scene.anims.create({ key: 'death-' + d, frames: scene.anims.generateFrameNumbers('knight-death', { start: r * 6, end: r * 6 + 5 }), frameRate: 8, repeat: 0 });
       }
     });
     this.attacking = false;
@@ -235,8 +241,11 @@ export class Player {
   die() {
     this.dead = true;
     this.attacking = false;
-    this.sprite.stop().setTexture('knight-walk', this.idleFrame()).setOrigin(0.5, ORIGIN['knight-walk']).setTint(0x555555);
-    this.scene.tweens.add({ targets: this.sprite, angle: 80 * this.facing, alpha: 0.5, duration: 400 });
+    this.swing = 0;
+    const [row, mirrored] = DIR8[this.dir];
+    // falls in the direction he was facing and stays down on the last frame
+    this.sprite.setAngle(0).setFlipX(mirrored).setOrigin(0.5, ORIGIN['knight-death']).play('death-' + row);
+    this.scene.time.delayedCall(1600, () => { if (this.dead) this.scene.tweens.add({ targets: this.sprite, alpha: 0.55, duration: 700 }); });
     this.scene.events.emit('player-died');
     this.scene.time.delayedCall(3000, () => this.respawn());
   }
