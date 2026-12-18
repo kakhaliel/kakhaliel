@@ -1,7 +1,7 @@
 // The playable area: "Anbara outskirts" with sand, a caravan road, palms, rocks and scorpions.
-import { KEYMAP, MAP, MINIMAP, COLORS, SCORPION, isoToWorld, worldToIso, groundDist, rand } from './config.js';
-import { Player } from './player.js';
-import { Scorpion } from './scorpion.js';
+import { KEYMAP, MAP, MINIMAP, COLORS, SCORPION, isoToWorld, worldToIso, groundDist, rand } from './config.js?v=3';
+import { Player } from './player.js?v=3';
+import { Scorpion } from './scorpion.js?v=3';
 
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }

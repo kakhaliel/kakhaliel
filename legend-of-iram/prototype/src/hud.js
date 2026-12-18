@@ -1,6 +1,6 @@
 // Screen overlay: portrait and bars, minimap, joystick, skill buttons.
-import { FONT, COLORS, PLAYER, MAP, MINIMAP, KEY_LABEL, xpNeed } from './config.js';
-import { SKILL_INFO, skillLines } from './skills.js';
+import { FONT, COLORS, PLAYER, MAP, MINIMAP, KEY_LABEL, xpNeed } from './config.js?v=3';
+import { SKILL_INFO, skillLines } from './skills.js?v=3';
 
 const PF = 100; // portrait frame size on screen
 const RING = 1.3; // bronze ring's outer radius over the icon's radius

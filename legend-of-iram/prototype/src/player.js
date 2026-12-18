@@ -1,6 +1,6 @@
 // The knight the player controls.
-import { FONT, PLAYER, COLORS, xpNeed, clampToMap, groundDist, rand } from './config.js';
-import { floatText, ring, sparks, playFx, hitStop } from './fx.js';
+import { FONT, PLAYER, COLORS, xpNeed, clampToMap, groundDist, rand, asset } from './config.js?v=3';
+import { floatText, ring, sparks, playFx, hitStop } from './fx.js?v=3';
 
 const SCALE = 0.48;
 const IDLE_FRAME = 2; // the 'passing' pose, both feet under the body
@@ -41,7 +41,7 @@ const POSES = {
 };
 export function loadPoses(scene) {
   for (const [k, p] of Object.entries(POSES)) {
-    scene.load.spritesheet('knight-' + k, 'assets/knight-' + k + '.webp', { frameWidth: p[0], frameHeight: p[1] });
+    scene.load.spritesheet('knight-' + k, asset('knight-' + k), { frameWidth: p[0], frameHeight: p[1] });
   }
 }
 

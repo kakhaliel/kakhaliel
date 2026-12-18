@@ -1,9 +1,9 @@
 // Entry point: loads the art, shows the title screen, then starts the world.
-import { loadFx } from './fx.js';
-import { loadPoses } from './player.js';
-import { FONT, COLORS } from './config.js';
-import { WorldScene } from './world.js';
-import { HudScene } from './hud.js';
+import { loadFx } from './fx.js?v=3';
+import { loadPoses } from './player.js?v=3';
+import { FONT, COLORS, asset } from './config.js?v=3';
+import { WorldScene } from './world.js?v=3';
+import { HudScene } from './hud.js?v=3';
 
 class BootScene extends Phaser.Scene {
   constructor() { super('boot'); }
@@ -16,25 +16,25 @@ class BootScene extends Phaser.Scene {
         .fillStyle(COLORS.amber).fillRect(W * 0.25, H / 2, W * 0.5 * v, 8);
     });
     for (const k of ['knight', 'palm', 'rocks-a', 'rocks-b', 'portrait', 'keyart', 'ui-ring', 'ui-ring-big', 'ui-portrait', 'ui-bars', 'ui-map']) {
-      this.load.image(k, 'assets/' + k + '.webp');
+      this.load.image(k, asset(k));
     }
     // painted ground
-    for (const k of ['ground-sand', 'ground-patches', 'ground-road-v', 'ground-road-h']) this.load.image(k, 'assets/' + k + '.webp');
-    this.load.spritesheet('ground-details', 'assets/ground-details.webp', { frameWidth: 256, frameHeight: 256 });
+    for (const k of ['ground-sand', 'ground-patches', 'ground-road-v', 'ground-road-h']) this.load.image(k, asset(k));
+    this.load.spritesheet('ground-details', asset('ground-details'), { frameWidth: 256, frameHeight: 256 });
     // the knight's walk: 5 directions (rows) x 8 frames
-    this.load.spritesheet('knight-walk', 'assets/knight-walk.webp', { frameWidth: 238, frameHeight: 340 });
+    this.load.spritesheet('knight-walk', asset('knight-walk'), { frameWidth: 238, frameHeight: 340 });
     // standing still: same 5 directions x 8 frames, same cell as the walk
-    this.load.spritesheet('knight-idle', 'assets/knight-idle.webp', { frameWidth: 238, frameHeight: 340 });
+    this.load.spritesheet('knight-idle', asset('knight-idle'), { frameWidth: 238, frameHeight: 340 });
     // the knight's death: 5 directions x 6 frames, wide cells for the fall
-    this.load.spritesheet('knight-death', 'assets/knight-death.webp', { frameWidth: 494, frameHeight: 376 });
+    this.load.spritesheet('knight-death', asset('knight-death'), { frameWidth: 494, frameHeight: 376 });
     // the knight's sword attack: same 5 directions x 8 frames, wider cells
     loadFx(this);
     loadPoses(this);
-    this.load.spritesheet('scorpion-walk', 'assets/scorpion-walk.webp', { frameWidth: 257, frameHeight: 235 });
-    this.load.spritesheet('scorpion-attack', 'assets/scorpion-attack.webp', { frameWidth: 261, frameHeight: 249 });
-    this.load.spritesheet('scorpion-death', 'assets/scorpion-death.webp', { frameWidth: 255, frameHeight: 240 });
-    this.load.spritesheet('skill-icons', 'assets/skill-icons.webp', { frameWidth: 128, frameHeight: 128 });
-    this.load.spritesheet('knight-attack', 'assets/knight-attack.webp', { frameWidth: 366, frameHeight: 376 });
+    this.load.spritesheet('scorpion-walk', asset('scorpion-walk'), { frameWidth: 257, frameHeight: 235 });
+    this.load.spritesheet('scorpion-attack', asset('scorpion-attack'), { frameWidth: 261, frameHeight: 249 });
+    this.load.spritesheet('scorpion-death', asset('scorpion-death'), { frameWidth: 255, frameHeight: 240 });
+    this.load.spritesheet('skill-icons', asset('skill-icons'), { frameWidth: 128, frameHeight: 128 });
+    this.load.spritesheet('knight-attack', asset('knight-attack'), { frameWidth: 366, frameHeight: 376 });
   }
 
   create() { this.scene.start('title'); }

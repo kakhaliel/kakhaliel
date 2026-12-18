@@ -1,5 +1,5 @@
 // Visual effects: floating numbers, sword slashes, bursts.
-import { FONT, COLORS } from './config.js';
+import { FONT, COLORS, asset } from './config.js?v=3';
 
 export function floatText(scene, x, y, text, opts = {}) {
   const t = scene.add.text(x, y, text, {
@@ -88,7 +88,7 @@ export const FX = {
 
 export function loadFx(scene) {
   for (const [k, f] of Object.entries(FX)) {
-    scene.load.spritesheet('fx-' + k, 'assets/fx-' + k + '.webp', { frameWidth: f.w, frameHeight: f.h });
+    scene.load.spritesheet('fx-' + k, asset('fx-' + k), { frameWidth: f.w, frameHeight: f.h });
   }
 }
 

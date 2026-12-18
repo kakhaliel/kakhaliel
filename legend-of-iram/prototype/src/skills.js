@@ -1,5 +1,5 @@
 // What each knight skill is, for the HUD icons and the details panel shown on a long press.
-import { PLAYER } from './config.js';
+import { PLAYER } from './config.js?v=3';
 
 export const METER = 40; // ground px in one metre, for the numbers players read
 
