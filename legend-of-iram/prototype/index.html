@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Legend of Iram: النموذج الأولي</title>
+<meta name="claude:search" content="Legend of Iram is a playable prototype of a 2D isometric desert fantasy action RPG. The player controls an armored knight with a virtual joystick or keyboard, fights giant sand scorpions, gains levels and uses skills and potions. Hand-painted desert art with palms and sandstone ruins, Arabic interface, works on phones and computers.">
+<meta name="theme-color" content="#1b1410">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1b1410;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game{position:fixed;inset:0}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:#f3d9a4;font:700 18px Cairo,system-ui,sans-serif}
+canvas{display:block}
+</style>
+</head>
+<body>
+<div id="loading">جاري التحميل…</div>
+<div id="game"></div>
+<script src="lib/phaser-3.80.1.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
