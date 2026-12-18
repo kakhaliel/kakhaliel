@@ -126,6 +126,14 @@ export class Player {
       if (this.shieldT <= 0) this.dropShield();
     }
 
+    // safety net: no skill animation lasts 2.5 s, so one that does was cut off; free the hero
+    const now = this.scene.time.now;
+    if (this.pose && now - this.pose.at > 2500) {
+      this.pose = null;
+      this.attacking = false;
+    }
+    if (this.attacking && !this.pose && now - (this.attackAt || 0) > 1500) this.attacking = false;
+
     let vx = 0, vy = 0;
     if (this.dash) {
       const d = this.dash;
@@ -218,6 +226,7 @@ export class Player {
       if (Math.abs(dx) > 5) this.facing = Math.sign(dx);
     }
     this.attacking = true;
+    this.attackAt = this.scene.time.now;
     const s = this.sprite;
     s.anims.timeScale = 1;
     s.play('attack-' + DIR8[this.dir][0]);
@@ -266,7 +275,7 @@ export class Player {
     // the art faces left: mirror it when the knight faces the right half
     const a = this.dir * Math.PI / 4;
     const flip = Math.cos(a) > 0.01 || (Math.abs(Math.cos(a)) <= 0.01 && this.facing > 0);
-    const pose = { name, flip };
+    const pose = { name, flip, at: this.scene.time.now };
     this.pose = pose;
     this.attacking = true;
     s.anims.timeScale = 1;

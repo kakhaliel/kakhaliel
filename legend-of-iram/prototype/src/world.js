@@ -214,7 +214,11 @@ export class WorldScene extends Phaser.Scene {
 
   update(_, deltaMs) {
     // hit-stop: the world holds still for a moment when a blow lands
-    if (this.frozenUntil && this.time.now < this.frozenUntil) return;
+    if (this.frozenUntil) {
+      if (this.time.now < this.frozenUntil) return;
+      this.frozenUntil = 0;
+      this.anims.resumeAll();
+    }
     const dt = Math.min(deltaMs / 1000, 0.05);
     const move = this.moveVector();
     this.player.update(dt, move);

@@ -112,6 +112,7 @@ class TitleScene extends Phaser.Scene {
     this.box.blur();
     try {
       if (this.sys.game.device.input.touch && !this.scale.isFullscreen) this.scale.startFullscreen();
+      screen.orientation?.lock?.('landscape').catch(() => {});
     } catch (e) { /* the frame may refuse fullscreen */ }
     let save = window.__iramHot || {};
     if (!save.level) {
@@ -134,6 +135,13 @@ function boot() {
   });
   window.claude?.hot?.snapshot?.(() => game.registry.get('save') || {});
   window.iramGame = game;
+  // landscape only: while a phone is held upright the page shows a "turn your phone" card
+  // (index.html) and the game sleeps, so no fight goes on behind it
+  const upright = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+  const follow = () => (upright.matches ? game.loop.sleep() : game.loop.wake());
+  upright.addEventListener?.('change', follow);
+  // the loop only starts once the textures are ready, so check again on the first frame it draws
+  game.events.once('poststep', follow);
 }
 
 // Wait briefly for the Arabic font so text does not render in a fallback first.

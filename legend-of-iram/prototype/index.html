@@ -16,6 +16,12 @@ html,body{margin:0;height:100%;background:#1b1410;overflow:hidden;touch-action:n
 #game{position:fixed;inset:0}
 #loading{position:fixed;inset:0;display:grid;place-items:center;color:#f3d9a4;font:700 18px Cairo,system-ui,sans-serif}
 canvas{display:block}
+#turn{position:fixed;inset:0;z-index:20;display:none;place-items:center;align-content:center;gap:18px;background:#1b1410;color:#f3d9a4;
+ font:800 20px Cairo,system-ui,sans-serif;text-align:center;padding:24px}
+#turn svg{width:96px;height:96px;animation:tilt 2.2s ease-in-out infinite}
+#turn small{display:block;font-weight:600;font-size:14px;color:#b99a6c;margin-top:6px}
+@keyframes tilt{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait) and (pointer:coarse){#turn{display:grid}}
 #hero-name{position:fixed;z-index:5;transform:translate(-50%,-50%);width:260px;max-width:70vw;height:46px;padding:0 16px;border-radius:23px;
  border:2px solid #b8873f;background:rgba(27,20,16,.86);color:#ffe7b8;font:800 19px Cairo,system-ui,sans-serif;text-align:center;outline:none;
  box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 12px rgba(0,0,0,.6);user-select:text;-webkit-user-select:text;touch-action:manipulation}
@@ -28,6 +34,12 @@ canvas{display:block}
 <body>
 <div id="loading">جاري التحميل…</div>
 <div id="game"></div>
+<div id="turn" role="alert">
+<svg viewBox="0 0 96 96" fill="none" stroke="#e9c46a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="30" y="10" width="36" height="66" rx="7"/><line x1="44" y1="68" x2="52" y2="68"/>
+<path d="M80 52a30 30 0 0 1-22 30" stroke="#b8873f"/><path d="M56 76l2 7 7-2" stroke="#b8873f"/></svg>
+<div>أدِر هاتفك بالعرض لتبدأ المغامرة<small>أسطورة إرَم تُلعب بالوضع الأفقي فقط</small></div>
+</div>
 <script src="lib/phaser-3.80.1.min.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>

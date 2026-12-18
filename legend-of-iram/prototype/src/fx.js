@@ -125,10 +125,10 @@ export function playFx(scene, k, x, y, opts = {}) {
 // Freeze the action for a few hundredths of a second when a blow lands:
 // the single cheapest trick for making hits feel heavy.
 export function hitStop(scene, ms) {
-  if (scene.frozenUntil && scene.frozenUntil > scene.time.now + ms) return;
-  scene.frozenUntil = scene.time.now + ms;
+  const until = scene.time.now + ms;
+  if (scene.frozenUntil && scene.frozenUntil >= until) return;
+  scene.frozenUntil = until;
   scene.anims.pauseAll();
-  scene.time.delayedCall(ms, () => {
-    if (scene.time.now >= scene.frozenUntil - 1) scene.anims.resumeAll();
-  });
+  // the world scene lifts the freeze itself each frame (see WorldScene.update):
+  // a timer could fire a hair early on a phone and leave every animation paused for good
 }
