@@ -11,6 +11,7 @@ export class WorldScene extends Phaser.Scene {
   create() {
     this.input.addPointer(3);
     this.solids = [];
+    this.makeShadowTexture();
     this.drawGround();
     this.placeProps();
 
@@ -114,7 +115,9 @@ export class WorldScene extends Phaser.Scene {
   placeProps() {
     const rng = new Phaser.Math.RandomDataGenerator(['palms']);
     const center = isoToWorld(MAP.n / 2, MAP.n / 2);
-    const place = (key, count, scale, radius) => {
+    // where each picture touches the ground (the art has empty space below it)
+    const FOOT = { rocks: 0.83, palm: 0.935 };
+    const place = (key, count, scale, radius, shadow) => {
       let made = 0, tries = 0;
       while (made < count && tries++ < 400) {
         const a = rng.realInRange(2, MAP.n - 2), b = rng.realInRange(2, MAP.n - 2);
@@ -122,15 +125,35 @@ export class WorldScene extends Phaser.Scene {
         const p = isoToWorld(a, b);
         if (groundDist(p.x, p.y, center.x, center.y) < 320) continue;
         if (this.solids.some((s) => groundDist(s.x, s.y, p.x, p.y) < s.r + radius + 60)) continue;
-        const img = this.add.image(p.x, p.y, key).setOrigin(0.5, 0.92).setScale(scale).setDepth(p.y);
+        const img = this.add.image(p.x, p.y, key).setOrigin(0.5, FOOT[key]).setScale(scale).setDepth(p.y);
+        if (key === 'rocks') img.setTint(0xf4e2c8); // pull the red toward the sand palette
         if (rng.frac() < 0.5) img.setFlipX(true);
-        this.add.ellipse(p.x, p.y - 2, radius * 2.6, radius * 1.1, 0x000000, 0.22).setDepth(p.y - 3);
+        this.groundShadow(p.x + shadow.dx, p.y + shadow.dy, shadow.w, shadow.h, p.y - 3);
         this.solids.push({ x: p.x, y: p.y, r: radius });
         made++;
       }
     };
-    place('rocks', 9, 0.62, 62);
-    place('palm', 16, 0.62, 18);
+    place('rocks', 9, 0.62, 62, { dx: 6, dy: -12, w: 210, h: 66 });
+    place('palm', 16, 0.62, 18, { dx: 4, dy: -2, w: 70, h: 24 });
+  }
+
+  // one soft round shadow, darkest in the middle, fading to nothing at the edge;
+  // everything that stands on the sand uses it, stretched to its footprint
+  makeShadowTexture() {
+    if (this.textures.exists('soft-shadow')) return;
+    const t = this.textures.createCanvas('soft-shadow', 128, 128);
+    const ctx = t.getContext();
+    const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(40,22,8,0.75)');
+    grad.addColorStop(0.45, 'rgba(40,22,8,0.5)');
+    grad.addColorStop(1, 'rgba(40,22,8,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    t.refresh();
+  }
+
+  groundShadow(x, y, w, h, depth) {
+    return this.add.image(x, y, 'soft-shadow').setDisplaySize(w, h).setDepth(depth);
   }
 
   // Push a circle of radius r out of rocks and palm trunks.

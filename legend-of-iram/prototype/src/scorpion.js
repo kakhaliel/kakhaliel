@@ -8,7 +8,7 @@ export class Scorpion {
   constructor(scene, x, y) {
     this.scene = scene;
     this.home = { x, y };
-    this.shadow = scene.add.ellipse(x, y, 110, 34, 0x000000, 0.3);
+    this.shadow = scene.add.image(x, y, 'soft-shadow').setDisplaySize(130, 42);
     this.sprite = scene.add.image(x, y, 'scorpion').setOrigin(0.5, 0.86).setScale(0.42);
     this.label = scene.add.text(x, y, '', {
       fontFamily: FONT, fontSize: 15, fontStyle: '800', color: '#ffe2b0',

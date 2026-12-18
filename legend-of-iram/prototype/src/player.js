@@ -36,7 +36,7 @@ export class Player {
     this.walkT = 0;
     this.swing = 0;
 
-    this.shadow = scene.add.ellipse(x, y, 70, 24, 0x000000, 0.28);
+    this.shadow = scene.add.image(x, y, 'soft-shadow').setDisplaySize(92, 32);
     ROWS.forEach((d, r) => {
       if (!scene.anims.exists('walk-' + d)) {
         scene.anims.create({ key: 'walk-' + d, frames: scene.anims.generateFrameNumbers('knight-walk', { start: r * 8, end: r * 8 + 7 }), frameRate: 11, repeat: -1 });
