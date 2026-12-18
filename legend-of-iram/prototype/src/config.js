@@ -23,7 +23,7 @@ export const COLORS = {
 };
 
 export const PLAYER = {
-  speed: 190,
+  speed: 165, // ground px per second (screen px when walking sideways)
   baseHp: 120,
   hpPerLevel: 22,
   dmgMin: 18,

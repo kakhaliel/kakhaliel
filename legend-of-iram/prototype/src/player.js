@@ -17,6 +17,17 @@ const ORIGIN = { 'knight-walk': 0.93, 'knight-idle': 0.93, 'knight-attack': 0.93
 // where the head stays level are used, played forward and back.
 const IDLE_SEQ = { s: [0, 2, 4, 6, 7], sw: [0, 1, 2, 3, 4, 5, 6, 7], w: [0, 2, 4, 6, 7], nw: [0, 2, 3, 6, 7], n: [0, 1, 3, 5, 7] };
 const ATTACK_FPS = 18;
+// The walk art covers about 92 px of ground per cycle (two steps, measured on
+// the side view) at 11 frames a second, so the legs match a ground speed of:
+const STRIDE_SPEED = 92 * 11 / 8;
+
+// The stick gives a direction on the screen. On the ground, up and down the
+// screen count double (the isometric view squashes depth by half), so work in
+// ground terms: the same speed every way, and art picked by ground direction.
+function screenDirToGround(x, y) {
+  const gx = x, gy = y * 2, l = Math.hypot(gx, gy) || 1;
+  return { x: gx / l, y: gy / l };
+}
 const IMPACT_FRAME = 4; // 0-based frame where the blade lands
 
 export class Player {
@@ -67,13 +78,13 @@ export class Player {
 
   idleFrame() { return ROWS.indexOf(DIR8[this.dir][0]) * 8 + IDLE_FRAME; }
 
-  // Pick one of 8 directions from the stick, with a little stickiness at the
-  // sector edges so the art does not flicker between two rows.
+  // Pick one of 8 directions from a ground direction, with a little stickiness
+  // at the sector edges so the art does not flicker between two rows.
   aim(mx, my) {
     const a = (Math.atan2(my, mx) * 180 / Math.PI + 360) % 360;
     const centre = this.dir * 45;
     const off = Math.abs(((a - centre + 540) % 360) - 180);
-    if (off > 22.5 + 8) this.dir = Math.round(a / 45) % 8;
+    if (off > 22.5 + 5) this.dir = Math.round(a / 45) % 8;
   }
 
   damage() {
@@ -97,8 +108,12 @@ export class Player {
     } else if (this.attacking) {
       // planted while the sword swings
     } else if (move.x || move.y) {
-      vx = move.x * PLAYER.speed;
-      vy = move.y * PLAYER.speed * 0.75;
+      const mag = Math.min(1, Math.hypot(move.x, move.y));
+      const g = screenDirToGround(move.x, move.y);
+      vx = g.x * mag * PLAYER.speed;
+      vy = (g.y * mag * PLAYER.speed) / 2;
+      this.groundSpeed = mag * PLAYER.speed;
+      this.aim(g.x, g.y);
     }
 
     if (vx || vy) {
@@ -107,7 +122,6 @@ export class Player {
       const c = clampToMap(p.x, p.y, 1.2);
       this.x = c.x; this.y = c.y;
       if (Math.abs(vx) > 5) this.facing = Math.sign(vx);
-      if (!this.dash) this.aim(move.x, move.y);
       this.walkT += dt * 11;
     } else {
       this.walkT += dt * 2.2;
@@ -128,12 +142,14 @@ export class Player {
         const prog = s.anims.isPlaying ? s.anims.currentFrame.index - 1 : 0;
         s.play({ key, startFrame: prog });
       }
+      // legs keep pace with the ground: no sliding at any stick strength
+      s.anims.timeScale = Phaser.Math.Clamp((this.groundSpeed || PLAYER.speed) / STRIDE_SPEED, 0.5, 2);
     } else if (this.dash) {
       if (s.anims.isPlaying || s.texture.key !== 'knight-walk') { s.stop(); s.setTexture('knight-walk', this.idleFrame()); }
     } else {
       // standing still: breathe, the cape moves in the wind
       const key = 'idle-' + row;
-      if (s.anims.currentAnim?.key !== key || !s.anims.isPlaying) s.play(key);
+      if (s.anims.currentAnim?.key !== key || !s.anims.isPlaying) { s.anims.timeScale = 1; s.play(key); }
     }
     s.setOrigin(0.5, ORIGIN[s.texture.key]);
     s.setPosition(this.x, this.y);
@@ -156,11 +172,12 @@ export class Player {
     }
     if (near) {
       const dx = near.x - this.x, dy = near.y - this.y;
-      this.dir = Math.round(((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360) / 45) % 8;
+      this.dir = Math.round(((Math.atan2(dy * 2, dx) * 180 / Math.PI + 360) % 360) / 45) % 8;
       if (Math.abs(dx) > 5) this.facing = Math.sign(dx);
     }
     this.attacking = true;
     const s = this.sprite;
+    s.anims.timeScale = 1;
     s.play('attack-' + DIR8[this.dir][0]);
     s.setFlipX(DIR8[this.dir][1]);
     s.once('animationcomplete', () => { this.attacking = false; });
@@ -174,7 +191,7 @@ export class Player {
         if (!t.alive) continue;
         const dx = t.x - this.x, dy = t.y - this.y;
         const d = groundDist(this.x, this.y, t.x, t.y);
-        const inFront = dx * Math.cos(dirA) + dy * Math.sin(dirA) > -20 || d < 45;
+        const inFront = dx * Math.cos(dirA) + dy * 2 * Math.sin(dirA) > -20 || d < 45;
         if (d < PLAYER.attackRange && inFront) {
           t.hurt(this.damage(), this);
           hit = true;
@@ -210,7 +227,8 @@ export class Player {
     if (!dx && !dy) dx = this.facing;
     const len = Math.hypot(dx, dy) || 1;
     const dur = 0.18;
-    this.dash = { t: dur, vx: (dx / len) * PLAYER.dashDist / dur, vy: (dy / len) * PLAYER.dashDist / dur * 0.75 };
+    const g = screenDirToGround(dx / len, dy / len);
+    this.dash = { t: dur, vx: g.x * PLAYER.dashDist / dur, vy: (g.y * PLAYER.dashDist / dur) / 2 };
     this.sprite.setAlpha(0.6);
     this.scene.time.delayedCall((dur + 0.1) * 1000, () => this.sprite.setAlpha(1));
     return true;
@@ -244,6 +262,7 @@ export class Player {
     this.swing = 0;
     const [row, mirrored] = DIR8[this.dir];
     // falls in the direction he was facing and stays down on the last frame
+    this.sprite.anims.timeScale = 1;
     this.sprite.setAngle(0).setFlipX(mirrored).setOrigin(0.5, ORIGIN['knight-death']).play('death-' + row);
     this.scene.time.delayedCall(1600, () => { if (this.dead) this.scene.tweens.add({ targets: this.sprite, alpha: 0.55, duration: 700 }); });
     this.scene.events.emit('player-died');
