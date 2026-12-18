@@ -16,8 +16,8 @@ class BootScene extends Phaser.Scene {
     for (const k of ['knight', 'scorpion', 'palm', 'rocks', 'portrait', 'keyart']) {
       this.load.image(k, 'assets/' + k + '.webp');
     }
-    // the knight's 8-frame walk cycle, in one row
-    this.load.spritesheet('knight-walk', 'assets/knight-walk.webp', { frameWidth: 183, frameHeight: 340 });
+    // the knight's walk: 5 directions (rows) x 8 frames
+    this.load.spritesheet('knight-walk', 'assets/knight-walk.webp', { frameWidth: 201, frameHeight: 340 });
   }
 
   create() { this.scene.start('title'); }

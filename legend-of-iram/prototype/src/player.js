@@ -2,9 +2,13 @@
 import { PLAYER, COLORS, xpNeed, clampToMap, groundDist, rand } from './config.js';
 import { floatText, slash, ring, sparks } from './fx.js';
 
-const ART_FACING = -1; // the knight art looks toward the left of the screen
 const SCALE = 0.48;
 const IDLE_FRAME = 2; // the 'passing' pose, both feet under the body
+// Rows of assets/knight-walk.webp, 8 frames each. The art covers the five
+// directions from down to up on the left side; the right side is mirrored.
+const ROWS = ['s', 'sw', 'w', 'nw', 'n'];
+// 8 screen directions, clockwise from right, as [row, mirrored]
+const DIR8 = [['w', true], ['sw', true], ['s', false], ['sw', false], ['w', false], ['nw', false], ['n', false], ['nw', true]];
 
 export class Player {
   constructor(scene, x, y, save = {}) {
@@ -16,7 +20,7 @@ export class Player {
     this.maxHp = PLAYER.baseHp + (this.level - 1) * PLAYER.hpPerLevel;
     this.hp = save.hp ? Math.min(save.hp, this.maxHp) : this.maxHp;
     this.potions = save.potions ?? PLAYER.potions;
-    this.facing = 1;
+    this.facing = -1;
     this.dead = false;
     this.cd = { attack: 0, spin: 0, dash: 0, potion: 0 };
     this.dash = null;
@@ -24,14 +28,28 @@ export class Player {
     this.swing = 0;
 
     this.shadow = scene.add.ellipse(x, y, 70, 24, 0x000000, 0.28);
-    if (!scene.anims.exists('knight-walk')) {
-      scene.anims.create({ key: 'knight-walk', frames: scene.anims.generateFrameNumbers('knight-walk', { start: 0, end: 7 }), frameRate: 11, repeat: -1 });
-    }
-    this.sprite = scene.add.sprite(x, y, 'knight-walk', IDLE_FRAME).setOrigin(0.5, 0.93).setScale(SCALE);
+    ROWS.forEach((d, r) => {
+      if (!scene.anims.exists('walk-' + d)) {
+        scene.anims.create({ key: 'walk-' + d, frames: scene.anims.generateFrameNumbers('knight-walk', { start: r * 8, end: r * 8 + 7 }), frameRate: 11, repeat: -1 });
+      }
+    });
+    this.dir = 1; // index into DIR8; starts facing down-left
+    this.sprite = scene.add.sprite(x, y, 'knight-walk', this.idleFrame()).setOrigin(0.5, 0.93).setScale(SCALE);
     this.ring = scene.add.ellipse(x, y, 92, 34).setStrokeStyle(3, COLORS.teal, 0.55);
   }
 
   get alive() { return !this.dead; }
+
+  idleFrame() { return ROWS.indexOf(DIR8[this.dir][0]) * 8 + IDLE_FRAME; }
+
+  // Pick one of 8 directions from the stick, with a little stickiness at the
+  // sector edges so the art does not flicker between two rows.
+  aim(mx, my) {
+    const a = (Math.atan2(my, mx) * 180 / Math.PI + 360) % 360;
+    const centre = this.dir * 45;
+    const off = Math.abs(((a - centre + 540) % 360) - 180);
+    if (off > 22.5 + 8) this.dir = Math.round(a / 45) % 8;
+  }
 
   damage() {
     const lvlBonus = 1 + (this.level - 1) * 0.12;
@@ -62,6 +80,7 @@ export class Player {
       const c = clampToMap(p.x, p.y, 1.2);
       this.x = c.x; this.y = c.y;
       if (Math.abs(vx) > 5) this.facing = Math.sign(vx);
+      if (!this.dash) this.aim(move.x, move.y);
       this.walkT += dt * 11;
     } else {
       this.walkT += dt * 2.2;
@@ -72,13 +91,19 @@ export class Player {
   draw(moving) {
     const s = this.sprite;
     // walking uses the painted frames; standing still breathes a little
+    const [row, mirrored] = DIR8[this.dir];
     if (moving && !this.dash) {
-      if (s.anims.currentAnim?.key !== 'knight-walk' || !s.anims.isPlaying) s.play('knight-walk', true);
-    } else if (s.anims.isPlaying) {
-      s.stop(); s.setFrame(IDLE_FRAME);
+      const key = 'walk-' + row;
+      if (s.anims.currentAnim?.key !== key || !s.anims.isPlaying) {
+        // keep the step going when turning, so the legs do not restart
+        const prog = s.anims.isPlaying ? s.anims.currentFrame.index - 1 : 0;
+        s.play({ key, startFrame: prog });
+      }
+    } else if (s.anims.isPlaying || s.frame.name !== this.idleFrame()) {
+      s.stop(); s.setFrame(this.idleFrame());
     }
     s.setPosition(this.x, this.y);
-    s.setFlipX(this.facing !== ART_FACING);
+    s.setFlipX(mirrored);
     s.setAngle(this.swing * this.facing);
     s.setScale(SCALE, SCALE * (moving ? 1 : 1 + Math.sin(this.walkT) * 0.01));
     s.setDepth(this.y);
@@ -163,7 +188,7 @@ export class Player {
 
   die() {
     this.dead = true;
-    this.sprite.stop().setFrame(IDLE_FRAME).setTint(0x555555);
+    this.sprite.stop().setFrame(this.idleFrame()).setTint(0x555555);
     this.scene.tweens.add({ targets: this.sprite, angle: 80 * this.facing, alpha: 0.5, duration: 400 });
     this.scene.events.emit('player-died');
     this.scene.time.delayedCall(3000, () => this.respawn());
