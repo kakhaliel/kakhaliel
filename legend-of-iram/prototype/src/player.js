@@ -11,7 +11,10 @@ const ROWS = ['s', 'sw', 'w', 'nw', 'n'];
 const DIR8 = [['w', true], ['sw', true], ['s', false], ['sw', false], ['w', false], ['nw', false], ['n', false], ['nw', true]];
 // assets/knight-attack.webp has the same rows; its cells are bigger so the
 // sword fits, so its ground point sits at a different height in the frame
-const ORIGIN = { 'knight-walk': 0.93, 'knight-attack': 0.937 };
+const ORIGIN = { 'knight-walk': 0.93, 'knight-idle': 0.93, 'knight-attack': 0.937 };
+// assets/knight-idle.webp: same rows and cell as the walk. Only the frames
+// where the head stays level are used, played forward and back.
+const IDLE_SEQ = { s: [0, 2, 4, 6, 7], sw: [0, 1, 2, 3, 4, 5, 6, 7], w: [0, 2, 4, 6, 7], nw: [0, 2, 3, 6, 7], n: [0, 1, 3, 5, 7] };
 const ATTACK_FPS = 18;
 const IMPACT_FRAME = 4; // 0-based frame where the blade lands
 
@@ -43,8 +46,13 @@ export class Player {
         scene.anims.create({ key: 'attack-' + d, frames: scene.anims.generateFrameNumbers('knight-attack', { start: r * 8, end: r * 8 + 7 }), frameRate: ATTACK_FPS, repeat: 0 });
       }
     });
+    ROWS.forEach((d, r) => {
+      if (!scene.anims.exists('idle-' + d)) {
+        scene.anims.create({ key: 'idle-' + d, frames: scene.anims.generateFrameNumbers('knight-idle', { frames: IDLE_SEQ[d].map((i) => r * 8 + i) }), frameRate: 5, repeat: -1, yoyo: true });
+      }
+    });
     this.attacking = false;
-    this.dir = 1; // index into DIR8; starts facing down-left
+    this.dir = 1; // index into DIR8; starts facing down-right
     this.sprite = scene.add.sprite(x, y, 'knight-walk', this.idleFrame()).setOrigin(0.5, 0.93).setScale(SCALE);
     this.ring = scene.add.ellipse(x, y, 92, 34).setStrokeStyle(3, COLORS.teal, 0.55);
   }
@@ -114,14 +122,18 @@ export class Player {
         const prog = s.anims.isPlaying ? s.anims.currentFrame.index - 1 : 0;
         s.play({ key, startFrame: prog });
       }
-    } else if (s.anims.isPlaying || s.texture.key !== 'knight-walk' || s.frame.name !== this.idleFrame()) {
-      s.stop(); s.setTexture('knight-walk', this.idleFrame());
+    } else if (this.dash) {
+      if (s.anims.isPlaying || s.texture.key !== 'knight-walk') { s.stop(); s.setTexture('knight-walk', this.idleFrame()); }
+    } else {
+      // standing still: breathe, the cape moves in the wind
+      const key = 'idle-' + row;
+      if (s.anims.currentAnim?.key !== key || !s.anims.isPlaying) s.play(key);
     }
     s.setOrigin(0.5, ORIGIN[s.texture.key]);
     s.setPosition(this.x, this.y);
     s.setFlipX(mirrored);
     s.setAngle(this.swing * this.facing);
-    s.setScale(SCALE, SCALE * (moving ? 1 : 1 + Math.sin(this.walkT) * 0.01));
+    s.setScale(SCALE);
     s.setDepth(this.y);
     this.shadow.setPosition(this.x, this.y - 2).setDepth(this.y - 3);
     this.ring.setPosition(this.x, this.y - 2).setDepth(this.y - 2);
