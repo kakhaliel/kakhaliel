@@ -2,7 +2,7 @@
 import { FONT, COLORS, PLAYER, MAP, MINIMAP, xpNeed } from './config.js';
 import { SKILL_INFO, skillLines } from './skills.js';
 
-const PF = 124; // portrait frame size on screen
+const PF = 100; // portrait frame size on screen
 const RING = 1.3; // bronze ring's outer radius over the icon's radius
 const HOLD_MS = 350; // a press this long opens the skill's details instead of using it
 
@@ -197,7 +197,8 @@ export class HudScene extends Phaser.Scene {
     const pad = 14;
     // portrait
     const tall = H > W; // phone held upright
-    const pf = tall ? 100 : PF;
+    const small = H < 500; // a phone on its side
+    const pf = small || tall ? 80 : PF;
     this.portraitFrame.setDisplaySize(pf, pf);
     this.portrait.setDisplaySize(pf * 0.694, pf * 0.694);
     const k = pf / 608; // frame art: ring centre (304, 303), hole radius 217, level badge at (103, 512) r 67
@@ -209,14 +210,18 @@ export class HudScene extends Phaser.Scene {
     this.gFrame.clear().fillStyle(0x1b1410, 1).fillCircle(bx, by, 67 * k);
     this.lvlText.setPosition(bx, by);
     // bars: frame art 1792 x 347, health slot (213, 54, 1366, 141), experience slot (221, 236, 1350, 59)
-    this.barX = px + 304 * k - 6; this.barY = py - 22;
+    this.barX = px + 304 * k - 4;
     // upright, the bars share the top row with the minimap
     const mr = tall ? 40 : Phaser.Math.Clamp(Math.round(H * 0.102), 40, 74), mo = mr / 0.74;
-    const bw = tall ? Math.min(290, W - pad - mo * 2 - 8 - this.barX) : Math.min(290, Math.max(220, W * 0.26)), bk = bw / 1792;
+    const bw = tall ? Math.min(200, W - pad - mo * 2 - 8 - this.barX) : (small ? 170 : 220), bk = bw / 1792;
+    this.barY = py - 347 * bk * 0.42;
+    this.nameText.setFontSize(small ? 13 : 15);
+    this.hpText.setFontSize(small ? 10 : 12);
+    this.lvlText.setFontSize(small ? 10 : 13);
     this.barFrame.setPosition(this.barX, this.barY).setDisplaySize(bw, 347 * bk);
     this.slots = { k: bk, hp: [213, 54, 1366, 141].map((v) => v * bk), xp: [221, 236, 1350, 59].map((v) => v * bk) };
-    this.nameText.setPosition(this.barX + 213 * bk, this.barY - 10);
-    this.hpText.setPosition(this.barX + 213 * bk + 6, this.barY + (54 + 70) * bk);
+    this.nameText.setPosition(this.barX + 213 * bk, this.barY - 8);
+    this.hpText.setPosition(this.barX + 213 * bk + 5, this.barY + (54 + 72) * bk);
 
     // minimap
     // the frame art's hole is 0.72 of its outer radius; the land shows a little under the band
