@@ -1,5 +1,5 @@
 // The playable area: "Anbara outskirts" with sand, a caravan road, palms, rocks and scorpions.
-import { MAP, COLORS, SCORPION, isoToWorld, worldToIso, groundDist, rand } from './config.js';
+import { MAP, MINIMAP, COLORS, SCORPION, isoToWorld, worldToIso, groundDist, rand } from './config.js';
 import { Player } from './player.js';
 import { Scorpion } from './scorpion.js';
 
@@ -14,6 +14,7 @@ export class WorldScene extends Phaser.Scene {
     this.makeShadowTexture();
     this.drawGround();
     this.placeProps();
+    this.buildMinimap();
 
     const start = isoToWorld(MAP.n / 2, MAP.n / 2);
     this.player = new Player(this, start.x, start.y + 40, this.saveData);
@@ -50,6 +51,8 @@ export class WorldScene extends Phaser.Scene {
   fitZoom() {
     const { width, height } = this.scale;
     this.cameras.main.setZoom(Phaser.Math.Clamp(Math.min(width, height) / 520, 0.62, 1.3));
+    // on a short landscape screen the HUD fills the top, so the hero is drawn a little lower
+    this.camLift = height < 420 && width > height ? 110 : 60;
   }
 
   drawGround() {
@@ -218,7 +221,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.registry.get('attackHeld')) this.player.tryAttack(this.enemies);
     for (const e of this.enemies) e.update(dt, this.player);
     this.camTarget.x = this.player.x;
-    this.camTarget.y = this.player.y - 60;
+    this.camTarget.y = this.player.y - this.camLift;
 
     this.saveTimer -= dt;
     if (this.saveTimer <= 0) {
@@ -227,6 +230,23 @@ export class WorldScene extends Phaser.Scene {
       this.registry.set('save', s);
       try { localStorage.setItem('iram-proto-save', JSON.stringify(s)); } catch (e) { /* storage may be off */ }
     }
+  }
+
+  // Paint the finished ground and props, small, into a texture the HUD minimap scrolls over.
+  // Done before the player and scorpions exist, so only the land is in it.
+  buildMinimap() {
+    const { pad, s } = MINIMAP;
+    const w = Math.round((MAP.width + pad * 2) * s), h = Math.round((MAP.height + pad * 2) * s);
+    if (this.textures.exists('minimap-tex')) this.textures.remove('minimap-tex');
+    const dt = this.textures.addDynamicTexture('minimap-tex', w, h);
+    dt.camera.setOrigin(0, 0).setZoom(s).setScroll(-pad, -pad);
+    dt.fill(0x2a170a);
+    const list = this.children.list.slice().sort((a, b) => a.depth - b.depth);
+    // masks do not carry into a texture draw; the road strips spill into the dark edge, which is fine
+    const masks = list.map((o) => o.mask);
+    list.forEach((o) => o.mask && o.clearMask());
+    dt.draw(list);
+    list.forEach((o, i) => masks[i] && o.setMask(masks[i]));
   }
 
   // Positions for the minimap, in 0..1 of the map diamond.

@@ -112,7 +112,6 @@ class TitleScene extends Phaser.Scene {
     this.box.blur();
     try {
       if (this.sys.game.device.input.touch && !this.scale.isFullscreen) this.scale.startFullscreen();
-      screen.orientation?.lock?.('landscape').catch(() => {});
     } catch (e) { /* the frame may refuse fullscreen */ }
     let save = window.__iramHot || {};
     if (!save.level) {

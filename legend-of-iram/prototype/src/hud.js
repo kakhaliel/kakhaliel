@@ -1,5 +1,5 @@
 // Screen overlay: portrait and bars, minimap, joystick, skill buttons.
-import { FONT, COLORS, PLAYER, xpNeed } from './config.js';
+import { FONT, COLORS, PLAYER, MAP, MINIMAP, xpNeed } from './config.js';
 import { SKILL_INFO, skillLines } from './skills.js';
 
 const PF = 124; // portrait frame size on screen
@@ -33,9 +33,17 @@ export class HudScene extends Phaser.Scene {
     this.nameText = this.text(0, 0, this.world.player.name, 16, true).setOrigin(0, 0.5);
 
     // Minimap
+    // round minimap: the painted land scrolls under a circular window, hero in the middle
+    this.mapBack = this.add.graphics();
+    this.mapImg = this.add.image(0, 0, 'minimap-tex').setOrigin(0, 0);
+    this.mapMaskG = this.make.graphics({ add: false });
+    this.mapImg.setMask(this.mapMaskG.createGeometryMask());
     this.gMap = this.add.graphics();
-    this.mapFrame = this.add.image(0, 0, 'ui-map');
-    this.zoneText = this.text(0, 0, 'ضواحي عنبرة', 15, true).setOrigin(1, 0.5);
+    this.mapFrame = this.add.image(0, 0, 'ui-ring-big');
+    this.mapN = this.text(0, 0, 'ش', 12, true).setOrigin(0.5).setColor('#ffe08a').setStroke('#1b1410', 3);
+    this.zonePlate = this.add.graphics();
+    this.zoneText = this.text(0, 0, 'ضواحي عنبرة', 13, true).setOrigin(0.5, 0.5).setStroke('#1b1410', 3);
+    this.coordText = this.text(0, 0, '', 11).setOrigin(0.5, 0.5).setColor('#d6b47a').setStroke('#1b1410', 3);
 
     // Joystick
     this.gStick = this.add.graphics();
@@ -52,7 +60,6 @@ export class HudScene extends Phaser.Scene {
     this.msg = this.text(0, 0, '', 30, true).setOrigin(0.5).setAlpha(0);
     this.hint = this.text(0, 0, this.touch ? '' : 'مرّر المؤشر على أي مهارة لترى تفاصيلها  ·  الحركة WASD  ·  الضرب Space  ·  الدوامة K  ·  الطعنة L  ·  ضربة الأرض U  ·  درع الشمس I  ·  الجرعة H', 14, true)
       .setOrigin(0.5, 1).setAlpha(0.85);
-    this.rotate = this.text(0, 0, 'أدِر هاتفك أفقيًا لتجربة أفضل', 16, true).setOrigin(0.5, 0).setVisible(false);
 
     this.input.addPointer(3);
     this.input.on('pointerdown', this.onDown, this);
@@ -189,7 +196,11 @@ export class HudScene extends Phaser.Scene {
     const { width: W, height: H } = this.scale;
     const pad = 14;
     // portrait
-    const k = PF / 608; // frame art: ring centre (304, 303), hole radius 217, level badge at (103, 512) r 67
+    const tall = H > W; // phone held upright
+    const pf = tall ? 100 : PF;
+    this.portraitFrame.setDisplaySize(pf, pf);
+    this.portrait.setDisplaySize(pf * 0.694, pf * 0.694);
+    const k = pf / 608; // frame art: ring centre (304, 303), hole radius 217, level badge at (103, 512) r 67
     const px = pad + 2 + 304 * k, py = pad - 4 + 303 * k;
     this.portraitFrame.setPosition(px, py);
     this.portrait.setPosition(px, py);
@@ -198,32 +209,50 @@ export class HudScene extends Phaser.Scene {
     this.gFrame.clear().fillStyle(0x1b1410, 1).fillCircle(bx, by, 67 * k);
     this.lvlText.setPosition(bx, by);
     // bars: frame art 1792 x 347, health slot (213, 54, 1366, 141), experience slot (221, 236, 1350, 59)
-    const bw = Math.min(290, Math.max(220, W * 0.26)), bk = bw / 1792;
     this.barX = px + 304 * k - 6; this.barY = py - 22;
+    // upright, the bars share the top row with the minimap
+    const mr = tall ? 40 : Phaser.Math.Clamp(Math.round(H * 0.102), 40, 74), mo = mr / 0.74;
+    const bw = tall ? Math.min(290, W - pad - mo * 2 - 8 - this.barX) : Math.min(290, Math.max(220, W * 0.26)), bk = bw / 1792;
     this.barFrame.setPosition(this.barX, this.barY).setDisplaySize(bw, 347 * bk);
     this.slots = { k: bk, hp: [213, 54, 1366, 141].map((v) => v * bk), xp: [221, 236, 1350, 59].map((v) => v * bk) };
     this.nameText.setPosition(this.barX + 213 * bk, this.barY - 10);
     this.hpText.setPosition(this.barX + 213 * bk + 6, this.barY + (54 + 70) * bk);
 
     // minimap
-    this.mapW = Math.min(170, W * 0.22); this.mapH = this.mapW / 2;
-    this.mapX = W - pad - this.mapW / 2; this.mapY = pad + this.mapH / 2 + 6;
-    this.zoneText.setPosition(this.mapX - this.mapW / 2 - 10, this.mapY);
-    this.mapFrame.setPosition(this.mapX, this.mapY).setDisplaySize(this.mapW * 1.1, this.mapH * 1.1);
+    // the frame art's hole is 0.72 of its outer radius; the land shows a little under the band
+    this.mapR = mr;
+    this.mapX = W - pad - mo;
+    this.mapY = pad + mo - 4;
+    // a short landscape phone: the skill arc fills the right edge, so the map sits right after the bars
+    const skillTop = H - pad - 60 - 156 - 30 * RING;
+    const beside = !tall && this.mapY + mo > skillTop - 4;
+    if (beside) this.mapX = this.barX + bw + 14 + mo;
+    this.mapFrame.setPosition(this.mapX, this.mapY).setDisplaySize(mo * 2, mo * 2);
+    this.mapMaskG.clear().fillStyle(0xffffff).fillCircle(this.mapX, this.mapY, mr + 2);
+    this.mapBack.clear().fillStyle(0x2a170a, 1).fillCircle(this.mapX, this.mapY, mr + 2);
+    this.mapN.setPosition(this.mapX, this.mapY - mo + 9);
+    // zone name and coordinates on a dark plate beside the map, toward the screen's middle
+    const zx = tall ? this.mapX : (beside ? this.mapX + mo + 52 : this.mapX - mo - 52);
+    const zy = tall ? this.mapY + mo + 22 : this.mapY - 6;
+    this.zonePlate.clear().fillStyle(0x16100c, 0.82).fillRoundedRect(zx - 50, zy - 15, 100, 42, 9)
+      .lineStyle(1.5, COLORS.bronze, 0.9).strokeRoundedRect(zx - 50, zy - 15, 100, 42, 9);
+    this.zoneText.setPosition(zx, zy - 2);
+    this.coordText.setPosition(zx, zy + 16);
 
     // buttons
-    const ax = W - pad - 62, ay = H - pad - 60;
+    const ax = W - pad - 62, ay = H - pad - (tall ? 76 : 60);
     this.buttons.attack.c.setPosition(ax, ay);
-    // four skills on an arc round the attack button, the potion just outside it
-    const R = 156, around = [180, 150, 120, 90].map((d) => [Math.cos(d * Math.PI / 180) * R, -Math.sin(d * Math.PI / 180) * R]);
-    around.push([-246, 26]);
+    // four skills on an arc round the attack button; the potion beside them.
+    // Upright, the arc turns upward so it leaves room for the thumb stick.
+    const R = tall ? 162 : 156, angles = tall ? [165, 140, 115, 90] : [180, 150, 120, 90];
+    const around = angles.map((d) => [Math.cos(d * Math.PI / 180) * R, -Math.sin(d * Math.PI / 180) * R]);
+    around.push(tall ? [0, -R - 80] : [-246, 26]);
     SKILLS.forEach((s, i) => this.buttons[s.id].c.setPosition(ax + around[i][0], ay + around[i][1]));
-    this.potionText.setPosition(ax - 246 + 24, ay + 26 + 24);
+    this.potionText.setPosition(ax + around[4][0] + 24, ay + around[4][1] + 24);
 
-    this.stickHome = { x: pad + 90, y: H - pad - 90 };
+    this.stickHome = tall ? { x: pad + 86, y: H - pad - 250 } : { x: pad + 90, y: H - pad - 90 };
     this.msg.setPosition(W / 2, H * 0.19);
     this.hint.setPosition(W / 2, H - 8);
-    this.rotate.setPosition(W / 2, 110).setVisible(this.touch && H > W);
   }
 
   onDown(p, over) {
@@ -272,18 +301,25 @@ export class HudScene extends Phaser.Scene {
     this.hpText.setText(Math.ceil(pl.hp) + ' / ' + pl.maxHp);
     this.lvlText.setText(String(pl.level));
 
-    // minimap
+    // minimap: shift the painted land so the hero sits in the middle
     const m = this.gMap.clear();
-    const { mapX: cx, mapY: cy, mapW: mw, mapH: mh } = this;
-    const pt = (a, bb) => ({ x: cx + (a - bb) * mw / 2, y: cy - mh / 2 + (a + bb) * mh / 2 });
-    m.fillStyle(0x000000, 0.45).fillPoints([pt(0, 0), pt(1, 0), pt(1, 1), pt(0, 1)], true);
+    const cx = this.mapX, cy = this.mapY, mr = this.mapR, z = mr / (MINIMAP.view * MINIMAP.s);
+    const toMap = (x, y) => ({ x: cx + (x - pl.x) * MINIMAP.s * z, y: cy + (y - pl.y) * MINIMAP.s * z });
+    this.mapImg.setScale(z).setPosition(cx - (pl.x + MINIMAP.pad) * MINIMAP.s * z, cy - (pl.y + MINIMAP.pad) * MINIMAP.s * z);
     for (const e of this.world.enemies) {
       if (!e.alive) continue;
-      const q = this.world.mapPos(e.x, e.y), s = pt(q.a, q.b);
-      m.fillStyle(0xff5a4a).fillCircle(s.x, s.y, 3);
+      const q = toMap(e.x, e.y);
+      if (Math.hypot(q.x - cx, q.y - cy) > mr - 4) continue;
+      m.fillStyle(0x1b0806, 0.9).fillCircle(q.x, q.y, 4.2).fillStyle(0xff4a3a).fillCircle(q.x, q.y, 3);
     }
-    const q = this.world.mapPos(pl.x, pl.y), s = pt(q.a, q.b);
-    m.fillStyle(0xffffff).fillCircle(s.x, s.y, 4.5).lineStyle(2, COLORS.gold).strokeCircle(s.x, s.y, 6);
+    // the hero: a gold arrow pointing where he faces (ground angle squashed for the iso view)
+    const ga = pl.dir * Math.PI / 4, fx = Math.cos(ga), fy = Math.sin(ga) / 2, fl = Math.hypot(fx, fy);
+    const ux = fx / fl, uy = fy / fl;
+    m.fillStyle(0x1b1410, 0.85).fillCircle(cx, cy, 7.5);
+    m.fillStyle(0xffe08a).fillTriangle(cx + ux * 8, cy + uy * 8, cx - ux * 5 - uy * 5.5, cy - uy * 5 + ux * 5.5, cx - ux * 5 + uy * 5.5, cy - uy * 5 - ux * 5.5);
+    const mp = this.world.mapPos(pl.x, pl.y);
+    const coord = Math.round(mp.a * MAP.n) + ' , ' + Math.round(mp.b * MAP.n);
+    if (coord !== this.coordText.text) this.coordText.setText(coord);
 
     // cooldowns
     for (const sk of SKILLS) {

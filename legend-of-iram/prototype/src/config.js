@@ -7,6 +7,9 @@ export const MAP = { n: 34, tw: 128, th: 64 };
 MAP.width = MAP.n * MAP.tw;
 MAP.height = MAP.n * MAP.th;
 
+// The minimap's painted texture: the map plus a dark margin, shrunk by s.
+export const MINIMAP = { pad: 600, s: 0.16, view: 720 }; // view: world px from the hero to the rim
+
 export const COLORS = {
   sand: 0xd9a865,
   sandDark: 0xc48e4c,
