@@ -1,6 +1,6 @@
 // Giant sand scorpion: wanders, chases the player, telegraphs its sting, then strikes.
-import { SCORPION, FONT, COLORS, clampToMap, groundDist, rand, randInt } from './config.js?v=3';
-import { floatText, sparks } from './fx.js?v=3';
+import { SCORPION, FONT, COLORS, clampToMap, groundDist, rand, randInt } from './config.js?v=4';
+import { floatText, sparks } from './fx.js?v=4';
 
 // Sheets: row 0 = three-quarter front view facing down-left, row 1 = side view facing left.
 // Facing right is the same art mirrored. Death has the front view only.

@@ -1,6 +1,6 @@
 // The knight the player controls.
-import { FONT, PLAYER, COLORS, xpNeed, clampToMap, groundDist, rand, asset } from './config.js?v=3';
-import { floatText, ring, sparks, playFx, hitStop } from './fx.js?v=3';
+import { FONT, PLAYER, COLORS, xpNeed, clampToMap, groundDist, rand, asset } from './config.js?v=4';
+import { floatText, ring, sparks, playFx, hitStop } from './fx.js?v=4';
 
 const SCALE = 0.48;
 const IDLE_FRAME = 2; // the 'passing' pose, both feet under the body

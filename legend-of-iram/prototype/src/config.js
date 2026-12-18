@@ -1,7 +1,7 @@
 // Shared constants for the prototype.
 // Build number: added to every file path so browsers fetch fresh copies after
 // an update instead of reusing old ones from their cache. tools/bump.sh raises it.
-export const BUILD = 3;
+export const BUILD = 4;
 export const asset = (name) => 'assets/' + name + '.webp?v=' + BUILD;
 
 export const FONT = 'Cairo, "Segoe UI", Tahoma, sans-serif';

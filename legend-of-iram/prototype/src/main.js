@@ -1,9 +1,9 @@
 // Entry point: loads the art, shows the title screen, then starts the world.
-import { loadFx } from './fx.js?v=3';
-import { loadPoses } from './player.js?v=3';
-import { FONT, COLORS, asset } from './config.js?v=3';
-import { WorldScene } from './world.js?v=3';
-import { HudScene } from './hud.js?v=3';
+import { loadFx } from './fx.js?v=4';
+import { loadPoses } from './player.js?v=4';
+import { FONT, COLORS, asset } from './config.js?v=4';
+import { WorldScene } from './world.js?v=4';
+import { HudScene } from './hud.js?v=4';
 
 class BootScene extends Phaser.Scene {
   constructor() { super('boot'); }
@@ -22,9 +22,9 @@ class BootScene extends Phaser.Scene {
     for (const k of ['ground-sand', 'ground-patches', 'ground-road-v', 'ground-road-h']) this.load.image(k, asset(k));
     this.load.spritesheet('ground-details', asset('ground-details'), { frameWidth: 256, frameHeight: 256 });
     // the knight's walk: 5 directions (rows) x 8 frames
-    this.load.spritesheet('knight-walk', asset('knight-walk'), { frameWidth: 238, frameHeight: 340 });
+    this.load.spritesheet('knight-walk', asset('knight-walk'), { frameWidth: 322, frameHeight: 340 });
     // standing still: same 5 directions x 8 frames, same cell as the walk
-    this.load.spritesheet('knight-idle', asset('knight-idle'), { frameWidth: 238, frameHeight: 340 });
+    this.load.spritesheet('knight-idle', asset('knight-idle'), { frameWidth: 322, frameHeight: 340 });
     // the knight's death: 5 directions x 6 frames, wide cells for the fall
     this.load.spritesheet('knight-death', asset('knight-death'), { frameWidth: 494, frameHeight: 376 });
     // the knight's sword attack: same 5 directions x 8 frames, wider cells
